@@ -26,20 +26,38 @@
 ### 1.2. PKI eta HTTPS Zerbitzua (CA Bidezkoa)
 *Rubrika Aurreratua (10):* Ziurtagiri-agintaritza (CA) erabiliz ziurtatutako zerbitzuak (ez autosignatu soilak).
 
-* **CA Propioa sortzeko urratsak (OpenSSL):**
+**STY-n ezarrita:** gure CA propioa, **"Servers To You Root CA"** (RSA 4096, 10 urte), `sty` zerbitzarian (`/root/sty-ca`, gako pribatua `600` baimenekin). Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh).
+
 ```bash
 # CA gakoa eta erroko ziurtagiria
-openssl genrsa -out /etc/ssl/ca/enpresaCA.key 4096
-openssl req -x509 -new -nodes -key /etc/ssl/ca/enpresaCA.key -sha256 -days 3650 \
-  -out /etc/ssl/ca/enpresaCA.crt -subj "/C=ES/ST=Gipuzkoa/O=Enpresa/CN=Enpresa Root CA"
+openssl genrsa -out ca.key 4096
+openssl req -x509 -new -key ca.key -sha256 -days 3650 -out ca.crt \
+  -subj "/C=ES/ST=Bizkaia/L=Ermua/O=Servers To You/OU=Informatika/CN=Servers To You Root CA" \
+  -addext "basicConstraints=critical,CA:TRUE" -addext "keyUsage=critical,keyCertSign,cRLSign"
 
-# Web zerbitzariaren eskaera (CSR) eta sinatzea
-openssl genrsa -out /etc/ssl/private/webserver.key 2048
-openssl req -new -key /etc/ssl/private/webserver.key -out /tmp/webserver.csr -subj "/CN=intranet.erronka2.lan"
-openssl x509 -req -in /tmp/webserver.csr -CA /etc/ssl/ca/enpresaCA.crt -CAkey /etc/ssl/ca/enpresaCA.key \
-  -CAcreateserial -out /etc/ssl/certs/webserver.crt -days 825 -sha256
+# Zerbitzari bakoitzeko gakoa + CSR + CA-k sinatua, SAN-ekin (825 egun)
+openssl genrsa -out certs/sty.es.key 2048
+openssl req -new -key certs/sty.es.key -out certs/sty.es.csr -subj "/C=ES/.../CN=sty.es"
+openssl x509 -req -in certs/sty.es.csr -CA ca.crt -CAkey ca.key -CAcreateserial \
+  -out certs/sty.es.crt -days 825 -sha256 -extfile <(printf "%s\n" \
+  "basicConstraints=CA:FALSE" "extendedKeyUsage=serverAuth" \
+  "subjectAltName=DNS:sty.es,DNS:www.sty.es,IP:192.168.20.1,IP:10.2.251.32")
 ```
+
+| Ziurtagiria | Zerbitzua |
+| :--- | :--- |
+| `sty.es` (+ `www`) | WordPress, `stydmz` |
+| `intranet.sty.es` (+ `glpi.sty.es`) | Intraneta eta GLPI, `styw` |
+| `ftp.sty.es` | FTPS (vsftpd), `styw` |
+
+* Gune guztietan: HTTP → HTTPS (301), TLS 1.2/1.3 bakarrik, HSTS eta segurtasun-goiburuak. Xehetasunak: [03_SZERI.md](03_SZERI.md).
+* CA zerbitzarien konfiantza-biltegian instalatuta dago (`update-ca-certificates`); bezeroetan `ca.crt` instalatu behar da.
 * **Ebidentziak:**
+
+![CA propioa eta sinatutako ziurtagiriak](irudiak/szeri/03_ca_propioa.png)
+
+![sty.es HTTPS, CA-k sinatua](irudiak/szeri/05_https_sty_es.png)
+
 > *(Gehitu hemen arakatzailean CA errokoa instalatu ondoren agertzen den krisket berdearen argazkia)*
 
 ---

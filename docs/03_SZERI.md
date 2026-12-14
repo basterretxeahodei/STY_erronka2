@@ -391,7 +391,7 @@ pasv_max_port=40100
 
 > **Arazo bat eta konponbidea:** lehen bertsioak `ssl_tlsv1_2=YES` zeukan, eta vsftpd ez zen abiarazten, mezurik gabe. `strace`-rekin ikusi zen `500 OOPS: unrecognised variable in config file: ssl_tlsv1_2` idazten zuela: aukera hori ez dago vsftpd 3.0.5 bertsio honetan. Kendu ondoren, `ssl_tlsv1=NO` + `ssl_sslv3=NO`-rekin TLS 1.2 bakarrik negoziatzen da.
 >
-> Aurretik, `styw`-k ezin zuen vsftpd instalatu: eguneratze bat erdizka geratu zen (`systemd`, `udev`, `dbus` zaharrak, liburutegi berriekin), `styw`-k Interneteko izenak ebatzi ezin zituelako. Bi arrazoi zeuden: `stydmz`-ko DNSak ez zion LANari errekurtsioa egiten (1.3-n konpondua), eta `systemd-resolved`-ek `enp2s0`-ko DNSa `~sty.es` domeinurako bakarrik erabiltzen zuen (`DefaultRoute: no`). `resolvectl default-route enp2s0 yes` egin ondoren, `apt --fix-broken install`-ek eguneratzea amaitu zuen.
+> Aurretik, `styw`-k ezin zuen vsftpd instalatu: eguneratze bat erdizka geratu zen (`systemd`, `udev`, `dbus` zaharrak, liburutegi berriekin), `styw`-k Interneteko izenak ebatzi ezin zituelako. Bi arrazoi zeuden: `stydmz`-ko DNSak ez zion LANari errekurtsioa egiten (1.3-n konpondua), eta `systemd-resolved`-ek `enp2s0`-ko DNSa `~sty.es` domeinurako bakarrik erabiltzen zuen (`DefaultRoute: no`). `resolvectl default-route enp2s0 yes` egin ondoren, `apt --fix-broken install`-ek eguneratzea amaitu zuen. Konponbidea iraunkorra egiteko, `/etc/netplan/99-enp2s0-static.yaml`-en `~.` bideratze-domeinua gehitu zen (`search: ["~sty.es", "~."]`) eta `netplan apply` exekutatu: orain `styw`-k izen guztiak `stydmz`-ko DNSarekin ebazten ditu, berrabiarazi ondoren ere.
 
 ### 4.4. Frogak
 

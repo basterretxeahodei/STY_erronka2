@@ -10,11 +10,12 @@
 *Rubrika Aurreratua (10):* Programa guztiak, script-ak eta bertsioak GitHub biltegian kudeatuta commit argiekin.
 
 * **GitHub Biltegia:** `https://github.com/basterretxeahodei/STY_erronka2`
-* **Iturburu-Fitxategien Antolaketa:**
-  - `src/firmware/`: Mikrokontroladorearen C++/Arduino/MicroPython kodea.
-  - `src/backend/`: Datuak jasotzeko API zerbitzaria (PHP / Python Flask / Node.js).
-  - `src/frontend/`: Datuak kontsultatzeko eta bistaratzeko web interfazea.
-  - `src/database/`: Datu-baseko eskemak eta migrazioak.
+* **Iturburu-fitxategien antolaketa (benetakoa):**
+  - [`iot/rack_monitor.ino`](../iot/rack_monitor.ino): Arduinoaren kodea (C++/Arduino).
+  - [`iot/rack_logger.py`](../iot/rack_logger.py): pasabidea (*gateway*): serie-ataka irakurri eta MongoDBn gorde.
+  - [`iot/api_rack.py`](../iot/api_rack.py) eta [`iot/api_rack.service`](../iot/api_rack.service): datuak zerbitzatzen dituen Flask APIa eta bere systemd zerbitzua.
+  - [`intranet/`](../intranet/): datuak bistaratzen dituen web interfazea (`PHP/sensores.php`, `js/app.js`).
+* Lan bakoitza bere adarrean egin eta `main`-era `git merge --no-ff` bidez batu da (ikus [02_WAE_IAW.md](02_WAE_IAW.md)).
 
 ---
 
@@ -22,126 +23,127 @@
 *Rubrika Aurreratua (10):* Mikrokontroladore edo SOC aukeraketa teknikoki bikain justifikatuta, 4 sentsore edo gehiagoren programazioa, eta WiFi bidezko hari gabeko komunikazioa.
 
 ### 2.1. Aukeratutako Mikrokontroladorea eta Justifikazio Teknikoa
-* **Aukeratutako Plataforma:** **ESP32 NodeMCU (Xtensa Dual-Core 32-bit LX6)**.
-* **Justifikazio Teknikoa:**
-  1. **Konektibitate Integratua:** WiFi (802.11 b/g/n) eta Bluetooth BLE integratuak txip berean, kanpoko modulurik gabe kostua eta espazioa murriztuz.
-  2. **GPIOn Aberastasuna:** ADC pin ugari (sentsore analogikoetarako) eta I2C/SPI bus euskarria (sentsore digitaletarako).
-  3. **Eraginkortasun Energetikoa:** Deep Sleep moduak kontsumoa mA gutxitara murrizten du, IoT proiektuetarako aproposa.
-  4. **Prozesatzeko Gaitasuna:** 240 MHz-ko abiadura datuak lokalean iragazi, zifratu eta JSON formatuan prestatzeko.
+Proiektua: **bezeroen zerbitzari-gelako rack-a zaintzeko sistema** (atea, tenperatura, ur-ihesak eta sua).
 
-### 2.2. Sentsoreen Irakurketa Kodea (ESP32 - C++ / Arduino)
+* **Aukeratutako plataforma:** **Arduino UNO** (ATmega328P).
+* **Justifikazioa:**
+  1. **Ikastetxeko kitean eskuragarri** eta Arduino IDE-rekin berehala programagarria; sentsore guztien liburutegiak (`LiquidCrystal`, `math`) ofizialak dira.
+  2. **6 sarrera analogiko** (ADC 10 bit): tenperatura, ura eta sua sentsore analogikoak dira, eta zuzenean irakur daitezke.
+  3. **5 V-eko logika**: kiteko sentsoreak (HC-SR04, KY-013, Water Level, Flame) eta LCD 1602 pantaila zuzenean konektatzen dira, tentsio-egokitzailerik gabe.
+  4. **Muga:** Arduino UNOk ez du WiFi edo Bluetooth integraturik. Horregatik datuak **USB serie-ataka** bidez bidaltzen ditu pasabide batera (`rack_logger.py`), eta hark sarean zehar MongoDBra igortzen ditu. WiFi/Bluetooth bidezko bidalketa ESP32 batekin egitea **egiteke** dago (ikus 5. atala).
+
+**Konexioak:**
+
+| Elementua | Arduino pina | Oharra |
+| :--- | :--- | :--- |
+| Ultrasoinu-sentsorea HC-SR04 (atea) | TRIG `9`, ECHO `8` | ≤ 12 cm = ate itxita |
+| Tenperatura KY-013 (termistorea) | `A0` | Alerta ≥ 32 °C |
+| Ur-maila (*Water Level*) | `A1` | Alerta > 150 |
+| Su-sentsorea (*Flame*, IR) | `A3` | Alerta < 850 |
+| Zumbadorea | `A5` | Soinu desberdina alerta bakoitzeko |
+| LCD 1602 pantaila | RS `7`, E `6`, D4–D7 `5,4,3,2` | Tenperatura, atea eta alertak |
+
+### 2.2. Sentsoreen Irakurketa Kodea (Arduino - C++)
+Kode osoa: [`iot/rack_monitor.ino`](../iot/rack_monitor.ino). Begizta nagusia (laburtuta):
+
 ```cpp
-#include <WiFi.h>
-#include <HTTPClient.h>
-#include <DHT.h>
-#include <ArduinoJson.h>
+// 1. Atea (HC-SR04): distantzia neurtu
+long duracion = pulseIn(ECHO_PIN, HIGH, 30000);
+int distancia = (duracion == 0) ? 999 : (duracion * 0.034 / 2);
+bool puertaAbierta = !(distancia > 0 && distancia <= UMBRAL_PUERTA_CERRADA);
 
-const char* ssid = "Enpresa_WiFi";
-const char* password = "WiFiPasahitza2026!";
-const char* serverUrl = "http://192.168.1.20/api/ingurunea.php";
+// 2. Tenperatura (KY-013, termistorea -> ºC Steinhart-Hart bidez)
+float tempC = leerTemperaturaC();
 
-#define DHTPIN 4
-#define DHTTYPE DHT22
-#define LDRPIN 34
-#define PIRPIN 27
-#define GASPIN 35
+// 3. Ura eta 4. Sua (analogikoak, atalaseekin)
+bool hayAgua  = (analogRead(WATER_PIN) > UMBRAL_AGUA);
+int valorFuego = analogRead(FLAME_PIN);
+bool hayFuego = (valorFuego < UMBRAL_FUEGO);
 
-DHT dht(DHTPIN, DHTTYPE);
+// LCD-an eta serie-atakan erakutsi (pasabideak lerro hau irakurtzen du)
+Serial.print("Puerta: ");  Serial.print(puertaAbierta ? "ABIERTA" : "CERRADA");
+Serial.print(" | Temp: "); Serial.print(tempC, 1);
+Serial.print(" C | Agua: "); Serial.print(hayAgua ? "FUGA!" : "OK");
+Serial.print(" | Fuego: ");  Serial.println(hayFuego ? "LLAMA!" : "OK");
 
-void setup() {
-  Serial.begin(115200);
-  dht.begin();
-  pinMode(PIRPIN, INPUT);
-  WiFi.begin(ssid, password);
-  while (WiFi.status() != WL_CONNECTED) { delay(500); }
-}
-
-void loop() {
-  if (WiFi.status() == WL_CONNECTED) {
-    float temp = dht.readTemperature();
-    float hum = dht.readHumidity;
-    int argia = analogRead(LDRPIN);
-    int mugimendua = digitalRead(PIRPIN);
-    int gasa = analogRead(GASPIN);
-
-    StaticJsonDocument<200> doc;
-    doc["tenperatura"] = temp;
-    doc["hezetasuna"] = hum;
-    doc["argia"] = argia;
-    doc["mugimendua"] = mugimendua;
-    doc["gasa"] = gasa;
-
-    String jsonStr;
-    serializeJson(doc, jsonStr);
-
-    HTTPClient http;
-    http.begin(serverUrl);
-    http.addHeader("Content-Type", "application/json");
-    int httpResponseCode = http.POST(jsonStr);
-    http.end();
-  }
-  delay(10000); // 10 segundoro bidali
-}
+// Alerta badago, zumbadorea (sua > beroa > ura lehentasunarekin)
+if (hayFuego) sonarAlarmaFuego();
+if (tempC >= TEMP_ALERTA_C) sonarAlarmaCalor();
+if (hayAgua) sonarAlarmaAgua();
 ```
+
+Serie-atakako irteera adibidea: `Puerta: CERRADA | Temp: 22.7 C | Agua: OK | Fuego: OK (980)`
 
 ---
 
 ## 3. Zerbitzari Aldeko Datu-Bilketa eta Datu-Basea (IE5)
 *Rubrika Aurreratua (10):* Zerbitzari aldean datuak jasotzeko API programa sendoa (akatsik gabe) eta datu-baseko tauletan datuak egoki gordetzea.
 
-### 3.1. Datu-Basearen Egitura (`sentsore_datuak`)
-```sql
-CREATE TABLE IF NOT EXISTS ingurumen_neurketak (
-    id INT AUTO_INCREMENT PRIMARY KEY,
-    tenperatura DECIMAL(5,2) NOT NULL,
-    hezetasuna DECIMAL(5,2) NOT NULL,
-    argia INT NOT NULL,
-    mugimendua TINYINT(1) NOT NULL,
-    gasa INT NOT NULL,
-    jasotze_data TIMESTAMP DEFAULT CURRENT_TIMESTAMP
-);
+```text
+Arduino UNO ──USB serie (9600)──▶ rack_logger.py ──pymongo──▶ MongoDB (sty:27017, monitor_rack)
+                                                                   │
+intranet (styw) ◀── PHP/sensores.php ◀── api_rack.py (Flask, sty:5000/lecturas) ◀──┘
 ```
 
-### 3.2. Datuak Jasotzeko Backend APIa (`api/ingurunea.php`)
-```php
-<?php
-header("Content-Type: application/json; charset=UTF-8");
-require_once '../config/db.php';
+### 3.1. Datu-Basearen Egitura (MongoDB `monitor_rack`)
+Datuak **MongoDB**-n gordetzen dira (`sty` zerbitzaria), bi bildumatan:
 
-$edukia = file_get_contents("php://input");
-$datuak = json_decode($edukia, true);
+```javascript
+// lecturas: egoera aldatzen den bakoitzean dokumentu bat (≈4.800 dokumentu)
+{ fecha: "27/11/2026", hora: "14:06:23", timestamp: ISODate("2026-11-27T13:06:23Z"),
+  puerta: "ABIERTA", temperatura_c: 22.7, agua: "OK", fuego: "OK" }
 
-if ($datuak) {
-    try {
-        $stmt = $pdo->prepare("INSERT INTO ingurumen_neurketak 
-            (tenperatura, hezetasuna, argia, mugimendua, gasa) 
-            VALUES (:t, :h, :a, :m, :g)");
-        $stmt->execute([
-            ':t' => $datuak['tenperatura'],
-            ':h' => $datuak['hezetasuna'],
-            ':a' => $datuak['argia'],
-            ':m' => $datuak['mugimendua'],
-            ':g' => $datuak['gasa']
-        ]);
-        echo json_encode(["status" => "success", "message" => "Datuak ondo gorde dira"]);
-    } catch (PDOException $e) {
-        http_response_code(500);
-        echo json_encode(["status" => "error", "message" => $e->getMessage()]);
-    }
-} else {
-    http_response_code(400);
-    echo json_encode(["status" => "error", "message" => "JSON baliogabea"]);
-}
+// alertas: alerta bakoitzeko dokumentu bat (24 dokumentu)
+{ sensor: "temperatura", valor: 32.5, fecha: "27/11/2026", hora: "14:01:03", timestamp: ISODate(...) }
 ```
+
+* **Zergatik MongoDB:** sentsoreen irakurketak dokumentu independenteak dira, eskema malguarekin (sentsore berri bat gehitzean ez da taularik aldatu behar), eta `timestamp`-ren bidez erraz ordenatu eta taldekatzen dira.
+* **Datu gutxiago gordetzeko:** `rack_logger.py`-k **egoera aldatzen denean bakarrik** gordetzen du lerro bat, ez segundo bakoitzean.
+
+### 3.2. Datuak Jasotzeko Programa (`rack_logger.py`) eta APIa (`api_rack.py`)
+
+**Pasabidea — [`iot/rack_logger.py`](../iot/rack_logger.py)** (Arduinoa konektatuta dagoen ordenagailuan):
+* Serie-atakako lerroa **adierazpen erregular** batekin aztertzen du (`Puerta: … | Temp: … | Agua: … | Fuego: …`); formatu okerreko lerroak baztertzen ditu.
+* Alertak bereizita gordetzen ditu `alertas` bilduman: ura/sua **OK-tik alertara pasatzean**; tenperatura ≥ 32 °C-ko **pasarte bakoitzeko dokumentu bakarra**, eta maximoa eguneratzen du.
+* **Sendoa:** USB kablea edo sarea mozten bada, ez da gelditzen: berriro konektatzen da (`try/except` + berriro saiatu).
+
+```python
+patron = re.compile(r"Puerta:\s*(?P<puerta>\w+)\s*\|\s*Temp:\s*(?P<temp>-?\d+\.\d+)\s*C\s*\|\s*"
+                    r"Agua:\s*(?P<agua>\S+)\s*\|\s*Fuego:\s*(?P<fuego>\S+)")
+...
+if estado_actual != ultimo_estado:          # aldaketa dagoenean bakarrik
+    coleccion.insert_one(documento)
+```
+
+**APIa — [`iot/api_rack.py`](../iot/api_rack.py)** (Flask, `sty`-n, `api_rack.service` systemd zerbitzua, 5000 ataka):
+* `GET /lecturas` → JSON: azken irakurketa (`ultimo`) eta **eguneko laburpena** (`medias`): irakurketa kopurua, tenperatura media eta maximoa, atea zenbat aldiz ireki den, eta ur/su/tenperatura alerten orduak.
+
+![APIa datu errealekin](irudiak/prog/01_api_lecturas.png)
 
 ---
 
 ## 4. Web Ingurunea: Datuen Aurkezpena eta Tratamendua (IE3)
 *Rubrika Aurreratua (10):* Enpresako web orrian sentsoreen datuak denbora errealean eta historikoan bistaratzea akatsik gabe.
 
-* **Frontend bistaratzea (`panela.php`):**
-  - Neurketa berrienak (tenperatura, hezetasuna, airearen kalitatea) widget ikusgarrietan bistaratu.
-  - Alertak konfiguratu (adib. Tenperatura > 30ºC edo Gasa > atalase kritikoa bada gorriz margotu).
-  - Grafiko interaktiboak (Chart.js erabiliz azken orduetako joera erakusteko).
-* **Ebidentziak:**
-> *(Gehitu hemen datu-baseko taularen erregistroen eta web paneleko grafikoen pantaila-argazkiak)*
+Datuak **intranetaren Inicio orrian** erakusten dira (`https://intranet.sty.es`, saioa hasi ondoren):
+
+* **[`intranet/PHP/sensores.php`](../intranet/PHP/sensores.php):** APIari deitzen dio (`http://192.168.10.153:5000/lecturas`) eta JSONa nabigatzaileari pasatzen dio. Horrela nabigatzaileak ez du `sty`-ra zuzenean konektatu behar.
+* **[`intranet/js/app.js`](../intranet/js/app.js) (`cargarSensores()`):** `fetch()` bidez **3 segundoro** eskatzen ditu datuak; aldaketarik ez badago ez du taula berriro marrazten.
+  - **Denbora errealean:** azken irakurketaren taula (data, ordua, atea, tenperatura, ura, sua).
+  - **Historikoa:** eguneko taula, tenperatura media eta maximoarekin, eta **alerten orduak azpitaula batean** (> 32 °C, ura, sua).
+
+```javascript
+const res = await fetch('PHP/sensores.php?_=' + Date.now());
+const datos = await res.json();
+if (jsonActual === ultimoJsonSensores) return;          // aldaketarik ez -> ez marraztu
+tbodyUltimo.innerHTML = `<tr><td>${d.fecha}</td><td>${d.hora}</td><td>${d.puerta}</td>...`;
+```
+
+📸 `[IRUDIA: intranetaren Inicio orria sentsoreen taulekin — irudiak/prog/02_intranet_sentsoreak.png]`
+
+---
+
+## 5. Egiteke
+
+* [ ] **WiFi eta Bluetooth bidezko bidalketa:** orain datuak USB serie-ataka bidez iristen dira pasabidera. Rubrikako 10erako, ESP32 batekin (WiFi + BLE integratuak) `rack_logger.py`-ren ordez HTTP/MQTT bidez bidali beharko lirateke.
+* [ ] Intranetaren Inicio orriaren pantaila-argazkia.

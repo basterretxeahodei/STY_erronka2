@@ -8,6 +8,7 @@ Gunea: **https://intranet.sty.es** (LAN edo VPN bidez). Dokumentazio osoa: [docs
 ```text
 intranet/
 ├── index.html                  Orri bakarreko aplikazioa (login, hasiera, iruzkinak, kudeaketa)
+├── css/estilo.css              Estilo guztiak (lehen index.html barruan, <style> etiketan)
 ├── js/app.js                   Logika guztia, fetch() natiboarekin (jQuery gabe)
 └── PHP/
     ├── db.php                  MariaDB konexioa (sty, 192.168.10.153 → intranet_db)

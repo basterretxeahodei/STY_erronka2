@@ -147,7 +147,7 @@ gunzip -c wp.sql.gz | sudo mysql wordpress_db
 
 Repositorioa: [`basterretxeahodei/STY_erronka2`](https://github.com/basterretxeahodei/STY_erronka2). Kanban taula hiru zutaberekin: **Egingabe** (egiteko), **Egiten** (egiten ari) eta **Eginda** (eginda). Modulu bakoitzeko txartelak daude, eta egunero mugitzen dira egoeraren arabera.
 
-📸 `[IRUDIA: Planifikazioa taula — irudiak/wae/08_github_projects.png]`
+![GitHub Projects: Planifikazioa taula (Egingabe / Egiten / Eginda)](irudiak/wae/08_github_projects.png)
 
 ### 2.2. Adarrak (branches)
 
@@ -171,7 +171,9 @@ git push origin main
 git log --oneline --graph --all
 ```
 
-📸 `[IRUDIA: git log --graph eta GitHub-eko adarren zerrenda — irudiak/wae/09_github_adarrak.png]`
+![GitHub-eko adarren zerrenda](irudiak/wae/09_github_adarrak.png)
+
+![git log --graph: adar bakoitza main-era --no-ff merge bidez](irudiak/wae/09b_git_log_graph.png)
 
 ---
 

@@ -5,7 +5,7 @@ mkdir -p "$TMP_DIR"
 rm -f "$TMP_DIR"/*
 
 # 1. Descargar desde stydmz por HTTPS (puerto 443 permitido por el firewall)
-curl -sS -k -f -D "$TMP_DIR/headers.txt" -X POST -d "token=sty_backup_2026" \
+curl -sS -k -f -D "$TMP_DIR/headers.txt" -X POST -d "token=__BACKUP_TOKEN__" \
   --resolve sty.es:443:192.168.20.1 https://sty.es/exportar_backup.php \
   -o "$TMP_DIR/backup_descargado.sql.gz" || { echo "Error descargando desde stydmz"; exit 1; }
 

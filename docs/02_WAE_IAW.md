@@ -202,9 +202,9 @@ Intraneta **orri bakarreko aplikazio** bat da (`index.html` + `js/app.js`), eta 
     └── usuarios/           ← erabiltzaileak: zerrenda, insert/, update/, deleted/
 ```
 
-📸 `[IRUDIA: login orria — irudiak/wae/01_intranet_login.png]`
-📸 `[IRUDIA: Inicio atala, Arduino datuekin — irudiak/wae/10_intranet_inicio.png]`
-📸 `[IRUDIA: menua eta GLPI esteka — irudiak/wae/11_intranet_menua.png]`
+![Login orria](irudiak/wae/01_intranet_login.png)
+![Inicio atala: rack-aren azken irakurketa eta eguneko batez bestekoak (Arduino)](irudiak/wae/10_intranet_inicio.png)
+![Menua: Inicio, Comentarios, Gestión, Usuarios, WordPress eta GLPI estekak](irudiak/wae/11_intranet_menua.png)
 
 ![GLPI: https://glpi.sty.es](irudiak/wae/03_glpi_login.png)
 
@@ -320,7 +320,7 @@ if ($mensaje !== '') {
 }
 ```
 
-📸 `[IRUDIA: Comentarios atala, iruzkinak egilearekin — irudiak/wae/12_iruzkinak.png]`
+![Comentarios atala: iruzkin bakoitza egilearekin eta datarekin](irudiak/wae/12_iruzkinak.png)
 
 ### 4.2. Kudeaketa-panela eta hobekuntza-proposamena
 
@@ -342,7 +342,9 @@ if ($mensaje !== '') {
 
 **Hurrengo hobekuntza posiblea:** erabiltzaile arruntak **bere iruzkinak** ezabatu ahal izatea: `DELETE FROM comentarios WHERE id = ? AND (autor = ? OR ? = 'admin')`, eta CSRF token bat gehitzea POST eskaeretan.
 
-📸 `[IRUDIA: Gestión panela admin gisa — irudiak/wae/13_gestion_admin.png]`
+![Gestión panela admin rolarekin (sty erabiltzailea, admin rola)](irudiak/wae/13_gestion_admin.png)
+
+![Usuarios atala admin gisa: erabiltzaileak sortu, pasahitza aldatu eta ezabatu](irudiak/wae/16_usuarios_admin.png)
 📸 `[IRUDIA: invitado1 erabiltzailearekin ezabatzen saiatzean 403 — irudiak/wae/14_gestion_403.png]`
 
 ---

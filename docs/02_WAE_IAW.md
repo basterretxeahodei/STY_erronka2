@@ -1,174 +1,357 @@
 # WAE & IAW - Web Aplikazioak eta Garapena
 
-**Moduluak:** Web Aplikazioen Ezarpena (WAE) & Web Inguruneko Aplikazioak (IAW)  
-**Helburua:** CMS segurtasuna, GitHub bidezko kudeaketa eta talde-lana, intraneta garatzea (zerbitzariko script-ak, autentifikazio segurua, dependentzia murrizketa) eta datu-basearekin konektatutako iruzkinen sistema kudeatzea.  
-**Erreferentzia-rubrika:** WAE IE2 (%1), WAE IE4 (%9), WAE IE5 (%15), IAW IE6 (%15) -> Pisu Osoa: %40.00
+## Sarrera: web zerbitzuak
+
+| Zerbitzua | URL | Zerbitzaria | Nork erabiltzen du |
+| :--- | :--- | :--- | :--- |
+| WordPress (webgune publikoa) | `https://sty.es` | `stydmz` - DMZ (`192.168.20.1`, VPN: `10.2.251.32`) | Bezeroak (kanpotik) |
+| Intraneta (`webapp2`) | `https://intranet.sty.es` | `styw` - LAN (`192.168.10.156`, VPN: `10.2.12.71`) | Langileak (barnetik / VPN) |
+| GLPI (gertakarien kudeaketa) | `https://glpi.sty.es` | `styw` - LAN | Teknikariak eta bezeroak |
+| Datu-baseak | — | `sty` - LAN (`192.168.10.153`) | MariaDB `intranet_db` + MongoDB `monitor_rack` |
+
+![WordPress webgunea: https://sty.es](irudiak/wae/02_wordpress_sty_es.png)
 
 ---
 
-## 1. WordPress Segurtasun Kopiak eta Leheneratzea (WAE IE2)
-*Rubrika Aurreratua (10):* Kopia bat egin da. Kopia nola egiten den eta nola berreskuratzen den azaldu da, **bi sistema ezberdin** erabiliz.
+## 1. WordPress-en segurtasun kopiak eta leheneratzea (WAE IE2)
 
-### 1.1. Sistema 1: Kudeaketa Bereziko Plugina (Adib. UpdraftPlus / All-in-One WP Migration)
-* **Kopia egiteko prozedura:**
-  1. Plugin-a instalatu eta aktibatu WordPress panelean.
-  2. Datu-basea, pluginak, gaiak eta fitxategi kargatuak hautatu.
-  3. Kopia sortu eta kanpoko biltegira edo lokalera jaitsi.
-* **Leheneratzeko prozedura (Restore):**
-  1. Larrialdi egoeran kopia hautatu eta "Restore" sakatu.
-  2. Taulen eta fitxategien osotasuna egiaztatu.
-* **Ebidentziak / Pantaila-argazkiak:**
-> *(Gehitu hemen kopiaren eta leheneratzearen argazkiak)*
+*Rubrika aurreratua (10):* Kopia bat egin da. Kopia nola egiten den eta nola berreskuratzen den azaldu da, **bi sistema ezberdin** erabiliz.
 
-### 1.2. Sistema 2: Eskuzko Kopia edo CLI / Script bidez (WP-CLI + `mysqldump` + `tar`)
-* **Kopia sortzeko komandoak:**
-```bash
-# Fitxategien segurtasun-kopia
-tar -czvf /backup/wp_files_$(date +%F).tar.gz /var/www/html/wordpress
+### 1.1. Kopien arkitektura
 
-# Datu-basearen segurtasun-kopia
-mysqldump -u wp_user -p'PasahitzaWP' wordpress_db > /backup/wp_db_$(date +%F).sql
+WordPress DMZn dago (`stydmz`), Internetetik erasoa jaso dezakeen zerbitzari batean. Horregatik kopiak **bi lekutan** gordetzen dira:
+
+```mermaid
+flowchart LR
+    subgraph DMZ["DMZ - 192.168.20.0/24"]
+        WP["stydmz<br/>WordPress + wordpress_db"]
+        LOK[("/var/backups/wordpress<br/>.sql.gz + .tar.gz<br/>7 egun")]
+        WP -- "09:30 eta abiaraztean<br/>backup_wordpress.sh" --> LOK
+    end
+    subgraph LAN["LAN - 192.168.10.0/24"]
+        STYW["styw<br/>traer_backup_wp.sh"]
+        STY[("sty - MariaDB<br/>intranet_db.backups_wordpress<br/>LONGBLOB")]
+        STYW -- "INSERT + sp_backup_zaharrak_garbitu(7)" --> STY
+    end
+    STYW -- "09:45 eta abiaraztean<br/>HTTPS 443 + tokena (pfSense)" --> LOK
 ```
-* **Berreskuratzeko (Disaster Recovery) prozedura:**
+
+* **Zergatik ez 02:00etan?** Hasieran kopia 02:00etan zegoen programatuta, baina IsardVDI-ko makinak gauez itzalita daude eta kopia ez zen inoiz exekutatzen (11tik 14ra ez zegoen kopia berririk). Orain **09:30ean** eta **abiarazi eta 5 minutura** (`@reboot`) exekutatzen da; jasotzea 09:45ean eta abiarazi eta 10 minutura.
+* **Zergatik HTTPS eta ez SSH edo MySQL?** pfSense suebakiak ez dio uzten DMZri LANera konexioak hasten. LANeko `styw`-k hasten du konexioa DMZra, 443 atakatik, eta `exportar_backup.php`-k tokenik gabeko eskaerak `403` batekin baztertzen ditu.
+
+### 1.2. Kopia egitea (stydmz)
+
+Script-a: [`scripts/wae/backup_wordpress.sh`](../scripts/wae/backup_wordpress.sh) → `/usr/local/bin/backup_wordpress.sh`
+
 ```bash
-# Fitxategiak deskonprimitu
-tar -xzvf /backup/wp_files_XXXX.tar.gz -C /var/www/html/
-
-# Datu-basea berrezarri
-mysql -u wp_user -p'PasahitzaWP' wordpress_db < /backup/wp_db_XXXX.sql
+#!/bin/bash
+FECHA=$(date +%F_%H-%M)
+DESTINO=/var/backups/wordpress
+LOG=/var/log/backup_wordpress.log
+mkdir -p "$DESTINO"
+# 1) Datu-basea
+mysqldump --single-transaction wordpress_db | gzip > "$DESTINO/wordpress_db_$FECHA.sql.gz" || { echo "$(date "+%F %T") ERROREA mysqldump" >> $LOG; exit 1; }
+# 2) Fitxategiak (gaiak, pluginak, irudiak, wp-config.php...)
+tar -czf "$DESTINO/wordpress_web_$FECHA.tar.gz" -C /var/www html || { echo "$(date "+%F %T") ERROREA tar" >> $LOG; exit 1; }
+# 3) 7 egun baino zaharragoak ezabatu
+find "$DESTINO" -type f -mtime +7 -delete
+echo "$(date "+%F %T") OK wordpress_db_$FECHA.sql.gz + wordpress_web_$FECHA.tar.gz" >> $LOG
 ```
-* **Ebidentziak / Pantaila-argazkiak:**
-> *(Gehitu hemen kontsolako komandoen eta fitxategien argazkiak)*
 
----
+Programazioa (`sudo crontab -e`, root):
 
-## 2. GitHub Bidezko Planifikazioa eta Talde-Garapena (WAE IE4)
-*Rubrika Aurreratua (10):* GitHub Projects erabili da plangintzarako, eguneroko jarraipena egin da, taldeko kide guztiek parte hartu dute repositoriotik, garapenean branch ezberdinak sartu dira eta ebidentziak ageri dira.
+```cron
+30 9 * * * /usr/local/bin/backup_wordpress.sh
+@reboot sleep 300 && /usr/local/bin/backup_wordpress.sh
+```
 
-### 2.1. GitHub Projects Eguneroko Jarraipena
-* **Taularen esteka / Antolaketa (Kanban):** To Do, In Progress, Review, Done.
-* **Eguneroko jarraipenaren ebidentziak:**
-> *(Gehitu hemen proiektuaren taulako sprint, ataza eta eguneroko aurrerapenen pantaila-argazkiak)*
+![stydmz: cron, script-a, kopiak eta log-a](irudiak/wae/04_backup_stydmz_cron.png)
 
-### 2.2. Git Lan-Fluxua: Branch-ak eta Taldeko Kolaborazioa
-* **Erabilitako adarrak (Branches):** `main`, `develop`, `feature/intranet-login`, `feature/iruzkinak-panel`, etab.
-* **Pull Request-ak eta kideen parte-hartzea:**
+### 1.3. Kopia LANera eramatea (styw → sty)
+
+Script-a: [`scripts/wae/traer_backup_wp.sh`](../scripts/wae/traer_backup_wp.sh) → `styw`-ko `/usr/local/bin/traer_backup_wp.sh`
+
+1. `curl` bidez `https://sty.es/exportar_backup.php` deitzen du (`--resolve sty.es:443:192.168.20.1`), tokena POST bidez bidaliz, eta azken `.sql.gz` jaisten du.
+2. Fitxategia `intranet_db.backups_wordpress` taulan gordetzen du LONGBLOB gisa (intranetaren `db.php` konexioarekin). Fitxategi bera bi aldiz ez da gordetzen.
+3. `CALL sp_backup_zaharrak_garbitu(7, @n)` deitzen du (DBKSA prozedura): 7 egun baino zaharragoak ezabatzen ditu, beti azkena gordez.
+
+```cron
+45 9 * * * /usr/local/bin/traer_backup_wp.sh >> /var/log/traer_backup_wp.log 2>&1
+@reboot sleep 600 && /usr/local/bin/traer_backup_wp.sh >> /var/log/traer_backup_wp.log 2>&1
+```
+
+![styw: kopia jaso eta sty-n gorde](irudiak/wae/07_backup_styw_jaso.png)
+
+### 1.4. 1. leheneratze-sistema: stydmz-ko kopia lokaletik
+
+**Noiz:** WordPress hondatu da (plugin txar bat, eguneraketa batek huts egin du, edukia ezabatu da...) baina `stydmz` zerbitzariak funtzionatzen du.
+
+**Pausoak:**
 ```bash
-git checkout -b feature/intranet-auth
-# Garapena egin...
-git add .
-git commit -m "feat(auth): pasahitzen hash egiaztapena gehitu"
-git push origin feature/intranet-auth
+cd /var/backups/wordpress
+# 1) Datu-basea berrezarri
+gunzip -c wordpress_db_AAAA-HH-EE_OO-MM.sql.gz | sudo mysql wordpress_db
+# 2) Fitxategiak berrezarri
+sudo tar -xzf wordpress_web_AAAA-HH-EE_OO-MM.tar.gz -C /var/www
+sudo chown -R www-data:www-data /var/www/html
+sudo systemctl reload apache2
 ```
-* **Ebidentziak:**
-> *(Gehitu hemen `git log --graph`, GitHub adarren zerrenda eta PRen onarpenak)*
+
+**Froga:** [`scripts/wae/leheneratu_lokala_proba.sh`](../scripts/wae/leheneratu_lokala_proba.sh). Benetako WordPress-a ez ukitzeko, kopia **proba-datu-base batean** (`wp_leheneratze_proba`) eta **proba-karpeta batean** leheneratu dugu. Emaitza: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen, eta `diff -rq`-ek fitxategi guztiak (4524) berdinak direla dio. Amaieran proba ezabatzen da.
+
+![1. sistema: kopia lokaletik leheneratzea](irudiak/wae/05_leheneratu_1_lokala.png)
+
+### 1.5. 2. leheneratze-sistema: sty-ko kopia zentraletik (intranet_db)
+
+**Noiz:** `stydmz` zerbitzaria bera galdu da (diskoa hondatuta, erasotua, ransomware-a...) eta bertako kopiak ere ez dira fidagarriak. Kopia LANean dago, DMZtik kanpo.
+
+**Pausoak:**
+```bash
+# sty zerbitzarian: azken kopia LONGBLOB-etik fitxategira atera
+ID=$(sudo mysql -N intranet_db -e "SELECT MAX(id) FROM backups_wordpress")
+sudo mysql -N intranet_db -e "SELECT HEX(dump_gz) FROM backups_wordpress WHERE id=$ID" | xxd -r -p > wp.sql.gz
+gzip -t wp.sql.gz            # osotasuna egiaztatu
+# stydmz berrian (WordPress instalatu ondoren):
+gunzip -c wp.sql.gz | sudo mysql wordpress_db
+```
+
+**Froga:** [`scripts/wae/leheneratu_zentrala_proba.sh`](../scripts/wae/leheneratu_zentrala_proba.sh). `v_backup_zerrenda` ikuspegiak (DBKSA) kopiak erakusten ditu, azkena atera, `gzip -t`-rekin egiaztatu eta `wp_leheneratze_proba` datu-basean leheneratzen da: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen.
+
+![2. sistema: kopia zentraletik leheneratzea](irudiak/wae/06_leheneratu_2_zentrala.png)
+
+### 1.6. Bi sistemen konparazioa
+
+| | 1. sistema (lokala) | 2. sistema (zentrala) |
+| :--- | :--- | :--- |
+| Non dago kopia | `stydmz:/var/backups/wordpress` | `sty:intranet_db.backups_wordpress` |
+| Zer leheneratzen du | Datu-basea **eta** fitxategiak | Datu-basea |
+| Abiadura | Azkarra (makina berean) | Motelagoa (fitxategia atera eta eraman) |
+| Zerbitzaria galduz gero | ❌ Kopia ere galtzen da | ✅ LANean seguru |
+| Kontserbazioa | 7 egun (`find -mtime +7`) | 7 egun (`sp_backup_zaharrak_garbitu`) |
+
+> **Beste aukera bat:** UpdraftPlus bezalako plugin bat ere erabil daiteke WordPress panel barrutik. Guk script-ak aukeratu ditugu, ez dutelako WordPress-en menpekotasunik (WordPress hondatuta badago ere funtzionatzen dute) eta kopia DMZtik ateratzen dutelako.
 
 ---
 
-## 3. Intranetaren Garapena eta Arkitektura (WAE IE5)
+## 2. GitHub bidezko planifikazioa eta talde-garapena (WAE IE4)
 
-### 3.1. Intranetaren Diseinua eta Nabigazioa
-*Rubrika Aurreratua (10):* Gutxieneko orriak (Login orria, ongi-etorria, GLPI atzipena, iruzkin-orria, menua), erabilera-gida dokumentatua eta diseinu korporatibo bateratua (CSS/HTML).
+*Rubrika aurreratua (10):* GitHub Projects erabili da plangintzarako, eguneroko jarraipena egin da, taldeko kide guztiek parte hartu dute repositoriotik, garapenean branch ezberdinak sartu dira eta ebidentziak ageri dira.
 
-* **Orrien Egitura:**
-  - `login.php`: Saioa hasteko pantaila korporatiboa.
-  - `index.php` / `home.php`: Ongi etorria erabiltzailearen informazioarekin.
-  - `glpi.php` / `estekak.php`: Enpresako GLPI ticket sistemarako lotura zuzena eta argibideak.
-  - `iruzkinak.php`: Iruzkinen ikuspegi eta formulario orria.
-  - `menu.php` / `header.php`: Nabigazio barra koherentea orri guztietan.
-* **Diseinu Korporatiboa:** Kolore-paleta, tipografia eta estilo orri bateratua.
-* **Ebidentziak / Pantaila-argazkiak:**
-> *(Gehitu hemen intraneteko interfazearen irudiak)*
+### 2.1. GitHub Projects: `Planifikazioa`
+
+Repositorioa: [`basterretxeahodei/STY_erronka2`](https://github.com/basterretxeahodei/STY_erronka2). Kanban taula hiru zutaberekin: **Egingabe** (egiteko), **Egiten** (egiten ari) eta **Eginda** (eginda). Modulu bakoitzeko txartelak daude, eta egunero mugitzen dira egoeraren arabera.
+
+![GitHub Projects: Planifikazioa taula (Egingabe / Egiten / Eginda)](irudiak/wae/08_github_projects.png)
+
+### 2.2. Adarrak (branches)
+
+Lan bakoitza bere adarrean egiten da eta amaitzean `main`-era batzen da (`merge --no-ff`, historian adarra ikusten jarraitzeko):
+
+| Adarra | Edukia |
+| :--- | :--- |
+| `main` | Bertsio egonkorra |
+| `feature/dbksa` | DBKSA: SQL fitxategiak, frogak eta dokumentazioa |
+| `feature/wae` | WAE: kopia-script-ak, leheneratze-frogak eta dokumentazioa |
+| `feature/szeri` | SZERI: DNS, CA, HTTPS eta FTP |
+
+```bash
+git checkout -b feature/wae
+git add scripts/wae docs/02_WAE_IAW.md docs/irudiak/wae
+git commit -m "WAE: WordPress kopiak eta bi leheneratze-sistema"
+git push -u origin feature/wae
+git checkout main
+git merge --no-ff feature/wae
+git push origin main
+git log --oneline --graph --all
+```
+
+![GitHub-eko adarren zerrenda](irudiak/wae/09_github_adarrak.png)
+
+![git log --graph: adar bakoitza main-era --no-ff merge bidez](irudiak/wae/09b_git_log_graph.png)
 
 ---
 
-### 3.2. Sarbide Segurua eta Autentifikazioa
-*Rubrika Aurreratua (10):* Pasahitz enkriptatuak erabiltzen dira (`password_hash` / `password_verify`), logeatzean hasiera orrira bideratzen da, eta logeatzeko **beste sistema alternatibo bat** aztertu eta probatu izanaren ebidentziak daude (adib. LDAP / Active Directory bidezko autentifikazioa).
+## 3. Intranetaren garapena (WAE IE5)
 
-* **PHP Autentifikazio Segurua (Bcrypt / Argon2):**
+### 3.1. Egitura eta diseinua
+
+Intraneta **orri bakarreko aplikazio** bat da (`index.html` + `js/app.js`), eta zerbitzariko logika PHP endpoint txikietan dago. Estilo korporatibo bakarra `index.html`-ko `<style>` blokean dago (kolore, tipografia eta kutxa berdinak atal guztietan).
+
+| Atala | Zer egiten du | Nork ikusten du |
+| :--- | :--- | :--- |
+| **Login** | Erabiltzailea eta pasahitza; `PHP/login.php` | Denek |
+| **Inicio** (ongi-etorria) | Rack-eko azken irakurketa (Arduino) eta eguneko batezbestekoa | Saioa hasita |
+| **Comentarios** | Iruzkinak ikusi eta berriak idatzi | Saioa hasita |
+| **Gestión** | Iruzkinak ezabatzeko panela | Saioa hasita (ezabatzea: `admin` bakarrik) |
+| **Usuarios** | Erabiltzaileak sortu, pasahitza aldatu, ezabatu | `admin` bakarrik |
+| **WordPress** / **GLPI** | Estekak: `http://sty.es`, `https://glpi.sty.es` | Saioa hasita |
+
+```text
+/var/www/html/webapp2/
+├── index.html              ← HTML + CSS (diseinu korporatiboa)
+├── js/app.js               ← JavaScript natiboa (fetch), liburutegirik gabe
+└── PHP/
+    ├── db.php              ← MariaDB konexioa (sty, intranet_db)
+    ├── login.php           ← login / logout / saio-egoera
+    ├── sensores.php        ← Arduino datuak (Flask API, sty:5000)
+    ├── getALL/             ← iruzkinak: zerrenda, insert/, deleted/
+    └── usuarios/           ← erabiltzaileak: zerrenda, insert/, update/, deleted/
+```
+
+![Login orria](irudiak/wae/01_intranet_login.png)
+![Inicio atala: rack-aren azken irakurketa eta eguneko batez bestekoak (Arduino)](irudiak/wae/10_intranet_inicio.png)
+![Menua: Inicio, Comentarios, Gestión, Usuarios, WordPress eta GLPI estekak](irudiak/wae/11_intranet_menua.png)
+
+![GLPI: https://glpi.sty.es](irudiak/wae/03_glpi_login.png)
+
+### 3.2. Login segurua
+
+* Pasahitzak **bcrypt** hash gisa gordetzen dira (`password_hash()` PHP-n, `$2y$...`), inoiz ez testu arruntean.
+* `login.php`-k **prepared statement** bat erabiltzen du (SQL injekziorik ez) eta `password_verify()`-rekin egiaztatzen du.
+* Login zuzena denean, `$_SESSION['usuario']` eta `$_SESSION['rol']` gordetzen dira eta JavaScript-ek hasiera-orrira (`Inicio`) eramaten du.
+
 ```php
-// Erabiltzailea balioztatzeko adibidea
-$pasahitza = $_POST['password'];
-if (password_verify($pasahitza, $erabiltzaile['pasahitza_hash'])) {
-    $_SESSION['erabiltzailea'] = $erabiltzaile['username'];
-    $_SESSION['rola'] = $erabiltzaile['rola'];
-    header("Location: index.php");
-    exit();
-}
-```
-
-* **Sistema Alternatiboaren Azterketa eta Froga (LDAP / Active Directory atzipena):**
-```php
-// LDAP bidezko autentifikazio proba
-$ldap_host = "ldap://192.168.1.10";
-$ldap_conn = ldap_connect($ldap_host);
-ldap_set_option($ldap_conn, LDAP_OPT_PROTOCOL_VERSION, 3);
-if ($ldap_conn) {
-    $bind = @ldap_bind($ldap_conn, "$user@enpresa.eus", $password);
-    if ($bind) {
-        // Domeinuko erabiltzailea onartua
+$stmt = $conn->prepare("SELECT password_hash, rol FROM usuarios WHERE usuario = ?");
+$stmt->bind_param("s", $user);
+$stmt->execute();
+$res = $stmt->get_result();
+if ($fila = $res->fetch_assoc()) {
+    if (password_verify($pass, $fila['password_hash'])) {
+        $_SESSION['usuario'] = $user;
+        $_SESSION['rol'] = $fila['rol'];
+        echo json_encode(["ok" => true, "usuario" => $user, "rol" => $fila['rol']]);
+        exit;
     }
 }
+echo json_encode(["ok" => false, "error" => "Credenciales incorrectas"]);
 ```
-* **Ebidentziak:**
-> *(Gehitu hemen pasahitzen hash biltegiratzea eta LDAP/AD probaren logak)*
 
----
+### 3.3. Login-erako sistema alternatiboak
 
-### 3.3. Kanpoko Dependentziak Murriztea eta Datu-Fluxuaren Diagrama
-*Rubrika Aurreratua (10):* Kendutako kanpo liburutegiak (adib. kanpoko CDN-ak, framework handiak edo dependientziak), erabilitako teknika alternatiboak (Vanilla JS / Native PHP / CSS garbia), inplementazioa eta **datuen ibilbidearen diagrama (Mermaid)**.
+| Sistema | Nola funtzionatuko luke | Abantailak | Desabantailak |
+| :--- | :--- | :--- | :--- |
+| **Gure sistema:** MariaDB + bcrypt | Erabiltzaileak `usuarios` taulan, `password_verify()` | Sinplea, ez du beste zerbitzaririk behar | Pasahitz bat gehiago langileentzat; kontuak bi lekutan (AD eta intraneta) |
+| **LDAP / Active Directory** | PHP-k `ldap_bind()` egiten du `sty.eus` domeinuaren kontra (Windows Server, `192.168.10.1`) | Domeinuko pasahitz bera; langile bat ADtik kentzean intranetetik ere kanpo geratzen da | `php-ldap` modulua eta LDAPS behar ditu; ADren menpe |
+| **SSO (OAuth2 / OpenID Connect)** | Keycloak edo Microsoft Entra ID bezalako hornitzaile batek autentifikatzen du eta tokena ematen du | Saio bakarra (intraneta + GLPI + WordPress), MFA erraz | Zerbitzari gehigarria eta konfigurazio konplexuagoa |
+| **Bi faktoreko autentifikazioa (TOTP)** | Pasahitzaz gain, Google Authenticator bezalako aplikazio baten kodea | Pasahitza lapurtuta ere ezin da sartu | Erabiltzaileek mugikorra behar dute |
+
+LDAP adibidea (Active Directory-ren kontra):
+```php
+$ldap = ldap_connect("ldaps://192.168.10.1");
+ldap_set_option($ldap, LDAP_OPT_PROTOCOL_VERSION, 3);
+if (@ldap_bind($ldap, $user . "@sty.eus", $pass)) {
+    $_SESSION['usuario'] = $user;     // domeinuko erabiltzaile baliozkoa
+}
+```
+
+### 3.4. Kanpo-dependentziak kentzea (`kanpo liburutegien dependentzia kenduta`)
+
+* **Kendutakoa:** **jQuery** (`$.ajax()`), CDN batetik kargatzen zena.
+* **Ordezkoa:** JavaScript natiboko `fetch()`. `index.html`-ek script bakarra kargatzen du: `<script src="js/app.js?v=10"></script>`. Ez dago CDN-rik, ez kanpoko CSS edo letra-tiporik.
+* **Abantailak:** orria azkarrago kargatzen da, Internetik gabe ere funtzionatzen du (intraneta barne-sarean dago) eta hirugarrenen kodeak ezin du saioa edo datuak ikusi.
+
+```javascript
+// Lehen (jQuery):  $.ajax({url: "PHP/getALL/index.php", success: function(d){...}});
+// Orain (natiboa):
+const res = await fetch('PHP/getALL/index.php?_=' + Date.now());
+const datos = await res.json();
+```
+
+**Egiaztapena** — [`scripts/wae/jquery_froga.sh`](../scripts/wae/jquery_froga.sh). Goian, **lehengo** bertsioa (jQuery `code.jquery.com` CDNtik kargatzen zen eta `$.ajax()` erabiltzen zen). Behean, **oraingoa** zerbitzarian bertan: `grep`-ek ez du jQuery, `$.ajax`, CDN edo Bootstrap-en arrastorik aurkitzen; `index.html`-ek `js/app.js` bakarrik kargatzen du, eta deia guztiak `fetch()` natiboarekin egiten dira, URL lokaletara:
+
+![jQuery kenduta: lehen eta orain](irudiak/wae/15_jquery_kenduta.png)
+
+> **Nabigatzailean ere ikus daiteke:** `https://intranet.sty.es` ireki → F12 → *Network* fitxa → orria berriro kargatu. Eskaera guztiak `intranet.sty.es`-era doaz (`index.html`, `app.js`, `PHP/...`); ez dago `code.jquery.com`-era edo beste domeinu batera doan eskaerarik.
+
+### 3.5. Datuen fluxuaren diagrama
 
 ```mermaid
 sequenceDiagram
     autonumber
-    actor U as Erabiltzailea (Brauserra)
-    participant S as Web Zerbitzaria (PHP)
-    participant DB as Datu-Basea (MySQL/MariaDB)
+    actor U as Langilea (nabigatzailea)
+    participant W as styw - Apache + PHP<br/>intranet.sty.es
+    participant M as sty - MariaDB<br/>intranet_db
+    participant F as sty - Flask API :5000
+    participant G as sty - MongoDB<br/>monitor_rack
+    participant A as Arduino (rack-a)
 
-    U->>S: 1. POST /login.php (kredentzialak)
-    S->>DB: 2. SELECT hash FROM erabiltzaileak WHERE user=?
-    DB-->>S: 3. Erabiltzailearen hash-a itzuli
-    S->>S: 4. password_verify() egiaztatu
-    S-->>U: 5. 302 Redirect index.php (Session Cookie)
-    U->>S: 6. GET /iruzkinak.php
-    S->>DB: 7. SELECT * FROM iruzkinak
-    DB-->>S: 8. Datuen erregistroak
-    S-->>U: 9. HTML orria errendatu
+    U->>W: POST PHP/login.php (usuario, password) — HTTPS
+    W->>M: SELECT password_hash, rol FROM usuarios WHERE usuario=?
+    M-->>W: hash + rola
+    W->>W: password_verify() → $_SESSION
+    W-->>U: {"ok":true,"rol":"admin"} → Inicio
+
+    A->>G: Sentsoreen irakurketak (USB serie → Python → insert)
+    U->>W: GET PHP/sensores.php (fetch, automatikoki)
+    W->>F: GET http://192.168.10.153:5000/lecturas
+    F->>G: find().sort(-1)
+    G-->>F: azken irakurketak
+    F-->>W: JSON
+    W-->>U: Atea, tenperatura, ura eta sua
+
+    U->>W: POST PHP/getALL/insert (mezua)
+    W->>M: INSERT INTO comentarios (autor = $_SESSION, mensaje)
+    U->>W: POST PHP/getALL/deleted (id)
+    W->>W: rol == 'admin'? bestela 403
+    W->>M: DELETE FROM comentarios WHERE id=?
+    M->>M: trg_iruzkinak_ad → auditoria
 ```
-
-* **Ebidentziak:**
-> *(Gehitu hemen dependentziarik gabeko kodearen froga)*
 
 ---
 
-## 4. Iruzkinen Atala eta Kudeaketa Panela (IAW IE6)
+## 4. Iruzkinen atala eta kudeaketa-panela (IAW IE6)
 
-### 4.1. Iruzkinen Bistaratzea eta Gehitzea
-*Rubrika Aurreratua (10):* Datu-baseko iruzkinak ageri dira, egilearen izena ikusten da, erabiltzaile guztiek iruzkin berriak sartzeko aukera dute eta funtzionamendua argi dokumentatuta dago.
+### 4.1. Iruzkinak ikusi eta gehitu
 
-* **Iruzkinak Txertatzea (Prepared Statements):**
+* `PHP/getALL/index.php`: `SELECT id, autor, mensaje, fecha FROM comentarios ORDER BY fecha DESC` → JSON. Iruzkin bakoitzean **egilearen izena** eta data ikusten dira.
+* `PHP/getALL/insert/index.php`: saioa hasita egon behar da (bestela `401`). **Egilea saiotik hartzen da** (`$_SESSION['usuario']`), ez formulariotik, beraz ezin da beste baten izenean idatzi. Prepared statement erabiltzen da.
+
 ```php
-$stmt = $pdo->prepare("INSERT INTO iruzkinak (erabiltzaile_id, edukia, data) VALUES (?, ?, NOW())");
-$stmt->execute([$_SESSION['user_id'], htmlspecialchars($_POST['edukia'])]);
-```
-* **Ebidentziak:**
-> *(Gehitu hemen formularioaren eta iruzkinen bistaratzearen argazkiak)*
-
----
-
-### 4.2. Iruzkinak Ezabatzeko Panela eta Hobekuntza Proposamena
-*Rubrika Aurreratua (10):* Iruzkinak borratzeko panela sortu da. Edonork borratu ahal izatea aztertu da, eta **modu egokiago batean nola egin zitekeen** (segurtasun ikuspegitik) xehetasunez justifikatu da.
-
-* **Egindako Kudeaketa Panela:**
-  - Panelak iruzkin guztiak zerrendatzen ditu eta ezabatzeko botoi bat dauka.
-* **Kritika eta Hobekuntza Proposamena (Segurtasun eta RBAC Analisia):**
-  - *Arazoa:* Erabiltzaile guztiek edonoren iruzkinak ezabatu ahal izateak osotasuna eta auditoretza urratzen ditu (IDOR eta baimen falta).
-  - *Irtenbide optimoa:* **Role-Based Access Control (RBAC)** ezartzea. Erabiltzaile arruntak soilik bere iruzkinak ezaba ditzake (`WHERE id = ? AND erabiltzaile_id = ?`); moderatzaile edo administratzaile rolek berriz iruzkin guztiak kudeatu ditzakete.
-```php
-// Bertsio seguruaren adibidea:
-if ($_SESSION['rola'] === 'admin' || $iruzkin['erabiltzaile_id'] === $_SESSION['user_id']) {
-    // Ezabatzeko baimena eman
+if (!isset($_SESSION['usuario'])) { http_response_code(401); exit; }
+$mensaje = trim($datos['mensaje'] ?? '');
+if ($mensaje !== '') {
+    $stmt = $conn->prepare("INSERT INTO comentarios (autor, mensaje) VALUES (?, ?)");
+    $stmt->bind_param("ss", $_SESSION['usuario'], $mensaje);
+    $stmt->execute();
 }
 ```
-* **Ebidentziak:**
-> *(Gehitu hemen ezabatze-panelaren argazkiak)*
+
+![Comentarios atala: iruzkin bakoitza egilearekin eta datarekin](irudiak/wae/12_iruzkinak.png)
+
+### 4.2. Kudeaketa-panela eta hobekuntza-proposamena
+
+**Hasierako egoera:** panelak iruzkin guztiak zerrendatzen zituen "Borrar" botoiarekin, eta **edozein erabiltzailek** edozein iruzkin ezaba zezakeen.
+
+**Arazoa:** baimenik gabeko ezabaketa (IDOR): erabiltzaile arrunt batek besteen iruzkinak ezaba ditzake, `id` bat bidaltzea nahikoa delako. Gainera, ez zen inon gelditzen nork ezabatu zuen.
+
+**Ezarritako hobekuntza (RBAC + auditoria):**
+1. **Zerbitzarian** egiaztatzen da rola (ez bakarrik botoia ezkutatuz): `admin` ez bada, `403`.
+   ```php
+   if (!isset($_SESSION['usuario']) || ($_SESSION['rol'] ?? '') !== 'admin') {
+       http_response_code(403);
+       echo json_encode(["ok" => false, "error" => "No autorizado"]);
+       exit;
+   }
+   ```
+2. **Erabiltzaileen atala** `admin`-entzat bakarrik dago (`nav-usuarios` ezkutatuta besteentzat, eta PHP-k ere egiaztatzen du).
+3. **Auditoria:** datu-basean `trg_iruzkinak_ad` triggerrak (DBKSA) ezabatutako iruzkin bakoitza gordetzen du `auditoria` taulan: zer zioen, nork idatzi zuen eta noiz ezabatu zen.
+
+**Hurrengo hobekuntza posiblea:** erabiltzaile arruntak **bere iruzkinak** ezabatu ahal izatea: `DELETE FROM comentarios WHERE id = ? AND (autor = ? OR ? = 'admin')`, eta CSRF token bat gehitzea POST eskaeretan.
+
+![Gestión panela admin rolarekin (sty erabiltzailea, admin rola)](irudiak/wae/13_gestion_admin.png)
+
+![Usuarios atala admin gisa: erabiltzaileak sortu, pasahitza aldatu eta ezabatu](irudiak/wae/16_usuarios_admin.png)
+**Rolen araberako proba:** `admin` eta `sty` erabiltzaileek `admin` rola dute, eta `invitado1`-ek `usuario` rola. `invitado1`-ekin sartzean menuan ez dira **Gestión** eta **Usuarios** agertzen; Inicio, Comentarios, WordPress eta GLPI bakarrik ikusten ditu. Eskaera zuzenean bidaliz gero ere, zerbitzariak `403` erantzuten du.
+
+![invitado1 erabiltzailearen menua: Gestión eta Usuarios gabe](irudiak/wae/14_invitado1_menua.png)
+
+---
+
+## Laburpena
+
+| Rubrikako puntua | Egindakoa |
+| :--- | :--- |
+| WAE IE2 - Kopiak | Kopia automatikoa (DB + fitxategiak), LANera eramana; **bi leheneratze-sistema probatuta** |
+| WAE IE4 - GitHub | GitHub Projects (`Planifikazioa`), modulu bakoitzeko adarrak eta `merge --no-ff` |
+| WAE IE5 - Intraneta | Login (bcrypt + prepared statements), ongi-etorria Arduino datuekin, GLPI, iruzkinak, menua; jQuery kenduta; datu-fluxuaren diagrama; login alternatiboak |
+| IAW IE6 - Iruzkinak | Ikusi/gehitu (egilea saiotik), panela RBAC-ekin (403) eta auditoria triggerra |

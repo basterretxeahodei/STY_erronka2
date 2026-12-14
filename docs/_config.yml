@@ -1,0 +1,5 @@
+title: STY Dokumentazioa
+description: Servers To You - ERRONKA 2
+lang: eu
+exclude:
+  - "*.sh"

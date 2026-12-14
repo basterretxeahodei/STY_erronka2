@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Intranet Servers To You</title>
+<link rel="stylesheet" href="css/estilo.css?v=1">
+</head>
+<body>
+
+<div id="vista-login" class="caja">
+  <h2>Acceso Intranet Servers To You</h2>
+  <p id="msg-login" style="color:red;"></p>
+  <input type="text" id="login-user" placeholder="Usuario (admin)">
+  <input type="password" id="login-pass" placeholder="Contraseña">
+  <button onclick="hacerLogin()">Entrar</button>
+</div>
+
+<div id="app" class="oculto">
+  <nav>
+    <a onclick="mostrar('inicio')">Inicio</a>
+    <a onclick="mostrar('comentarios')">Comentarios</a>
+    <a id="nav-gestion" class="oculto" onclick="mostrar('gestion')">Gestión</a>
+      <a id="nav-usuarios" class="oculto" onclick="mostrar('usuarios')">Usuarios</a>
+    <a href="http://sty.es" target="_blank">WordPress</a>
+    <a href="https://glpi.sty.es" target="_blank">GLPI</a>
+    <span style="margin-left:auto;">Hola, <b id="nombre-usuario"></b> (<a onclick="hacerLogout()">Salir</a>)</span>
+  </nav>
+
+  <div id="sec-inicio" class="caja">
+    <h2>Bienvenido a Servers To You</h2>
+    <p>Portal interno de administración, soporte y monitorización ambiental.</p>
+    
+    <h3>Última Lectura del Rack (Arduino)</h3>
+    <table>
+      <thead><tr><th>Fecha</th><th>Hora</th><th>Puerta</th><th>Temp (°C)</th><th>Agua</th><th>Fuego</th></tr></thead>
+      <tbody id="tabla-sensores"><tr><td colspan="6">Cargando datos...</td></tr></tbody>
+    </table>
+
+    <h3>Media del Día</h3>
+    <table>
+      <thead><tr><th>Fecha</th><th>Lecturas</th><th>Temp Media (°C)</th><th>Aperturas Puerta</th><th>Detección Agua</th><th>Detección Fuego</th></tr></thead>
+      <tbody id="tabla-medias"><tr><td colspan="6">Calculando media...</td></tr></tbody>
+    </table>
+  </div>
+
+  <div id="sec-comentarios" class="caja oculto">
+    <h2>Tablón de Comentarios</h2>
+    <textarea id="nuevo-comentario" rows="3" placeholder="Escribe un comentario..."></textarea>
+    <button onclick="insertarComentario()">Publicar</button>
+    <div id="lista-comentarios" style="margin-top:15px;"></div>
+  </div>
+
+  <div id="sec-gestion" class="caja oculto">
+    <h2>Panel de Gestión (Borrar Comentarios)</h2>
+    <table>
+      <thead><tr><th>ID</th><th>Autor</th><th>Mensaje</th><th>Fecha</th><th>Acción</th></tr></thead>
+      <tbody id="tabla-gestion"></tbody>
+    </table>
+  </div>
+
+  <div id="sec-usuarios" class="oculto">
+    <h2>Usuarios</h2>
+    <input type="text" id="nuevo-usuario" placeholder="Usuario">
+    <input type="password" id="nueva-password" placeholder="Contraseña">
+    <button onclick="insertarUsuario()">Añadir usuario</button>
+    <table border="1">
+      <thead>
+        <tr><th>ID</th><th>Usuario</th><th>Nueva contraseña</th><th>Acciones</th></tr>
+      </thead>
+      <tbody id="tabla-usuarios"></tbody>
+    </table>
+  </div>
+</div>
+  <script src="js/app.js?v=10"></script>
+</body>
+</html>

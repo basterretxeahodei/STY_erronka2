@@ -1,69 +1,79 @@
-# JASAN - Jasangarritasuna eta Ekonomia Zirkularra
+# JASAN - Jasangarritasun Plana
 
 **Modulua:** Jasangarritasuna Aplikatua (Sostengarritasuna)  
-**Helburua:** IT azpiegituretan jasangarritasun-plana definitzea: ESG dimentsioak (Ingurumena, Gizartea, Gobernantza), 2030 Agendako Garapen Jasangarrirako Helburuak (GJH / ODS), ekipo elektronikoen berrerabilera-prozesu arautua eta osagaien araberako kutsadura-aztarna zehatza.  
+**Enpresa:** Servers To You (STY)  
 **Erreferentzia-rubrika:** IE1 (%10.0) eta IE4 (%20.0) -> Pisu Osoa: %30.00
 
 ---
 
-## 1. Jasangarritasun Plana: ESG Dimentsioak eta GJH / ODSak (IE1)
-*Rubrika Aurreratua (10):* ESG-ren hiru alderdiak erabili eta 2030 Agendako GJH helburuekin guztiz erlazionatu plana.
+## 1. IE1 - Jasangarritasunaren hiru alderdiak
 
-### 1.1. ESG Dimentsioak (Ingurumena, Gizartea eta Gobernantza)
-* **Ingurumena (Environmental):**
-  - Energia kontsumoaren optimizazioa (zerbitzarien birtualizazioaren bidez hardware fisikoa murriztea).
-  - PUE (Power Usage Effectiveness) metriken kontrola CPD gelan.
-  - Berriztagarrien bidez hornitutako energia aukeratzea.
-* **Gizartea (Social):**
-  - Langileen prestakuntza digitala eta telelan eraginkorra (VPN bidez mugikortasuna eta emisioak murriztuz).
-  - Zabor elektronikoaren birziklapen kanpainak eta gizarte-erakundeekin lankidetza.
-* **Gobernantza (Governance):**
-  - Datuen pribatutasun etikoa eta gardentasuna (RGPD/DBLO betetzea).
-  - Erosketa berdeen politika enpresaren hornitzaileekin (Green Procurement).
+| Alderdia | Helburua | Neurriak |
+| :--- | :--- | :--- |
+| 🌱 **Ingurumena** | Energia-kontsumoa eta CO2 isuriak murriztea | Energia berriztagarria, hozte-sistema eraginkorrak, ekipoen berrerabilera eta birziklapena |
+| 🤝 **Gizartea** | Langileen ongizatea eta komunitatearekiko konpromisoa | Berdintasun plana, prestakuntza jarraitua, euskararen erabilera eta tokiko ikastetxeekin lankidetza |
+| ⚖️ **Gobernantza** | Gardentasuna eta jokabide etikoa | Jokabide-kodea, datuen babesa (GDPR, ISO 27001) eta urteko jasangarritasun-txostena |
 
----
+### 1.1. GJH 2030 Agendarekin lotura
 
-### 1.2. 2030 Agendako Garapen Jasangarrirako Helburuak (GJH / ODS)
-| GJH / ODS | Deskribapena | Proiektuko Aplikazio Praktikoa |
+Gure jarduerak **Garapen Jasangarrirako 17 Helburuekin** lotu ditugu:
+
+| GJH | Helburua | STYren ekarpena |
 | :---: | :--- | :--- |
-| **GJH 7** | Energia Garbia eta Merkea | Energia-eraginkortasun handiko zerbitzariak (80 PLUS Platinum) eta itzalpen programatuak |
-| **GJH 8** | Lan Duina eta Hazkunde Ekonomikoa | Telelan segurua, zeregin errepikakorren automatizazioa langileen bizi-kalitatea hobetzeko |
-| **GJH 9** | Industria, Berrikuntza eta Azpiegitura | Azpiegitura erresilientea eta Goi-Eskuragarritasuna (HA Klusterra eta IoT sentsoreak) |
-| **GJH 12** | Ekoizpen eta Kontsumo Arduratsuak | Hardwarearen bizi-zikloa luzatzea, konponketak eta ekonomia zirkularra sustatzea |
-| **GJH 13** | Klimaren Aldeko Ekintza | Karbono-aztarnaren neurketa eta zerbitzarien karga optimizatuz CO2 emisioak murriztea |
+| 1 | **Pobrezia amaitzea** | Soldata duinak eta enplegu egonkorra |
+| 2 | **Gosea desagerraraztea** | Tokiko ekimen solidarioekin lankidetza |
+| 3 | **Osasuna eta ongizatea** | Lan-osasuna eta ongizate psikosoziala |
+| 4 | **Kalitatezko hezkuntza** | Prestakuntza jarraitua eta praktikak |
+| 5 | **Genero-berdintasuna** | Berdintasun plana |
+| 6 | **Ur garbia eta saneamendua** | Hoztean uraren erabilera murriztea |
+| 7 | **Energia garbia** | Energia berriztagarria eta eraginkortasuna |
+| 8 | **Lan duina eta hazkundea** | Kalitatezko enplegua |
+| 9 | **Industria, berrikuntza eta azpiegiturak** | Azpiegitura digital eraginkorra |
+| 10 | **Desberdintasunak murriztea** | Zerbitzuak enpresa txikientzat eskuragarri |
+| 11 | **Hiri eta komunitate jasangarriak** | Bero-hondakinaren aprobetxamendua |
+| 12 | **Ekoizpen eta kontsumo arduratsuak** | Ekipoen berrerabilera eta birziklapena |
+| 13 | **Klima-ekintza** | Karbono-aztarnaren neurketa eta murrizketa |
+| 14 | **Itsaspeko bizitza** | Hondakin elektronikoen kudeaketa egokia |
+| 15 | **Lurreko ekosistemak** | Mineral kritikoen eskaria murriztea |
+| 16 | **Bakea, justizia eta erakunde sendoak** | Jokabide-kodea eta datuen babesa |
+| 17 | **Helburuetarako aliantzak** | Lankidetza unibertsitateekin eta hornitzaileekin |
 
 ---
 
-## 2. Ekonomia Zirkularra eta Kutsadura Aztarna (IE4)
+## 2. IE4 - Produktu eta zerbitzu arduratsuak (ekonomia zirkularra)
 
-### 2.1. Ekipo Elektronikoen Berrerabilera Prozesua (Arautua)
-*Rubrika Aurreratua (10):* Berrerabilera prozesu argia eta arautua jasangarritasun planaren barruan txertatua.
+### 2.1. Ekipo elektronikoen berrerabilera
+
+Zerbitzariak eta sareko ekipoak ez ditugu bizitza erabilgarria amaitzen dutenean baztertzen. Prozesu hau jarraitzen dugu, eta jasangarritasun planaren parte ofiziala da:
 
 ```mermaid
-flowchart TD
-    A["Ekipoaren Bizi-Ziklo Nagusia Amaitua"] --> B{"Egoera Teknikoaren Ebaluazioa"}
-    B -->|Funtzionala / Bideragarria| C["Datuen Ezabaketa Segurua (NIST 800-88 / Gutmann)"]
-    C --> D["Hardware Berregokitzea (RAM/SSD berritzea)"]
-    D --> E["Bigarren Erabilera Barnean (Backup zerbitzaria, Laborategia)"]
-    D --> F["Dohaintza Gizarte Erakundeei edo Hezkuntzari"]
-    B -->|Hondatua / Ezin Konpondua| G["Baimendutako RAEE / WEEE Birziklapen Gunera Bidali"]
+flowchart LR
+    A["1. Ebaluazioa"] --> B["2. Datuen ezabaketa segurua"]
+    B --> C["3. Berrikuntza"]
+    C --> D["4. Berrerabilera"]
+    D -. "ezin bada berrerabili" .-> E["5. Birziklapena"]
 ```
 
-* **Datuen Ezabaketa Ziurtatua:** DBAN / Shred erabiliz diskoak garbitzea datu-ihesak saihesteko.
-* **Bizitza Erabilgarriaren Luzapena:** Ekipoak 3 urtetik 6-7 urtera luzatzea bigarren mailako funtzioetan.
+| # | Urratsa | Zer egiten da |
+| :---: | :--- | :--- |
+| 1 | 🔍 **Ebaluazioa** | Ekipoaren egoera eta errendimendua aztertzea |
+| 2 | 🗑️ **Datuen ezabaketa segurua** | Diskoak ezabatzea (NIST 800-88) eta ziurtagiria jasotzea |
+| 3 | 🔧 **Berrikuntza** | Osagaiak ordezkatu edo handitzea (RAM, diskoak, haizagailuak) |
+| 4 | ♻️ **Berrerabilera** | Barne-erabilera (probak, garapena, babeskopiak) edo bezeroei berrituta alokatzea |
+| 5 | 🏭 **Birziklapena** | Berrerabili ezin diren ekipoak kudeatzaile baimenduari ematea (HEEE ziurtagiria) |
 
----
+> **Gure helburua:** ekipoen bizitza ahalik eta gehien luzatzea.
 
-### 2.2. Ekipo Elektronikoen Kutsadura Aztarnaren Analisia Osagaika
-*Rubrika Aurreratua (10):* Ekipoen konponente desberdinen (txipak, pantailak, plakak, bateriak) kutsadura-aztarna xehatua.
+### 2.2. Ekipo elektronikoen kutsadura-aztarna
 
-| Osagaia | Fabrikazioko Kutsadura eta Baliabideak | Erabilerako Eragina | Bizitza Amaierako Arriskua (Toxikotasuna) |
-| :--- | :--- | :--- | :--- |
-| **Prozesadorea (CPU) & RAM** | Ura eta silizio garbitze prozesu oso garestiak, kimiko toxikoak | Energia elektriko zuzena eta bero-disipazioa | Metal preziatuak (Urrea, Paladioa) berreskuratzeko tratamendu espezifikoa behar |
-| **Plaka Nagusia (PCB)** | Kobre meatzea, erretxinak eta soldadura-metalak (Eztainua, Beruna) | Erresistentzia termikoak | Zailtasun handia osagaiak kimikoki bereizteko |
-| **Biltegiratzea (HDD / SSD)** | Lur arraroak (Neodimioa imanetan) eta NAND Flash fabrikazioa | Energia kontsumo jarraitua | Lur arraroen galera eta metal astunak |
-| **Elikatze Iturriak & Kableak** | Kobre eta aluminio kantitate handiak, PVC isolatzaileak | Joule efektu bidezko galera termikoa | Klorodun plastikoen errekuntzak dioxinak sortzen ditu |
-| **Bateriak (UPS / SAI)** | Litioa, Beruna, Azido sulfurikoa | Ziklo bakoitzeko degradazioa | Oso kutsagarria eta arriskutsua lurzoru eta uretarako tratamendu gabe |
+Zerbitzari baten aztarna osagai bakoitzaren bizi-zikloan neurtzen dugu: **fabrikazioa → erabilera → bizitzaren amaiera**.
 
-* **Ebidentziak:**
-> *(Gehitu hemen enpresako jasangarritasun planaren dokumentu ofiziala eta RAEE kudeaketa-agirien erregistroak)*
+| Osagaia | Inpaktua | Neurria |
+| :--- | :--- | :--- |
+| **CPU** | Kontsumo elektriko handiena; metal preziatuak berreskuratzeko modukoak | Eraginkortasun handiko CPUak eta birtualizazioa |
+| **RAM** | Fabrikazio konplexua | Moduluak berrerabiltzea |
+| **Biltegiratzea (SSD/HDD)** | HDDek lur arraroak dituzte; SSDek kontsumo txikiagoa | Ezabaketa ziurtatua eta berrerabilera |
+| **Plaka nagusia (PCB)** | Fabrikazio kutsakorra, birziklatzeko zaila | Ordezkatu beharrean konpondu |
+| **Elikatze-iturria** | Eraginkortasuna funtsezkoa | 80 Plus Platinum/Titanium |
+| **Hozte-sistema** | Kontsumo eta ur-erabilera handia | Free cooling eta pasabide hotz/beroen bereizketa |
+| **Bateriak/SAI** | Hondakin arriskutsua | Kudeatzaile espezializatua |

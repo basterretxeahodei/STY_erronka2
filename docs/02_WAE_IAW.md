@@ -287,7 +287,7 @@ sequenceDiagram
     F->>G: find().sort(-1)
     G-->>F: azken irakurketak
     F-->>W: JSON
-    W-->>U: Tenperatura, hezetasuna, sua, ura, atea
+    W-->>U: Atea, tenperatura, ura eta sua
 
     U->>W: POST PHP/getALL/insert (mezua)
     W->>M: INSERT INTO comentarios (autor = $_SESSION, mensaje)

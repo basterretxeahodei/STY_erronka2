@@ -345,7 +345,9 @@ if ($mensaje !== '') {
 ![Gestión panela admin rolarekin (sty erabiltzailea, admin rola)](irudiak/wae/13_gestion_admin.png)
 
 ![Usuarios atala admin gisa: erabiltzaileak sortu, pasahitza aldatu eta ezabatu](irudiak/wae/16_usuarios_admin.png)
-📸 `[IRUDIA: invitado1 erabiltzailearekin ezabatzen saiatzean 403 — irudiak/wae/14_gestion_403.png]`
+**Rolen araberako proba:** `admin` eta `sty` erabiltzaileek `admin` rola dute, eta `invitado1`-ek `usuario` rola. `invitado1`-ekin sartzean menuan ez dira **Gestión** eta **Usuarios** agertzen; Inicio, Comentarios, WordPress eta GLPI bakarrik ikusten ditu. Eskaera zuzenean bidaliz gero ere, zerbitzariak `403` erantzuten du.
+
+![invitado1 erabiltzailearen menua: Gestión eta Usuarios gabe](irudiak/wae/14_invitado1_menua.png)
 
 ---
 

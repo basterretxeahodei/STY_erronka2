@@ -142,6 +142,8 @@ title: Hasiera
 
 ## 🗺️ Azpiegitura Orokorraren Eskema
 
+![Servers To You: sare-eskema eguneratua](irudiak/sarea/sare_eskema.png)
+
 Hona hemen azpiegituran integratuta dauden zerbitzari eta nodo nagusien laburpena:
 
 | Zerbitzaria / Nodoa | IP Helbidea (LAN) | IP (VPN) | Sistema Eragilea | Eginkizun Nagusiak | Dokumentua |

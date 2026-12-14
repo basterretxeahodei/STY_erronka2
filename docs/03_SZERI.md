@@ -2,6 +2,15 @@
 
 ## Sarrera: zerbitzuen kokapena
 
+### Enpresaren sare-eskema
+
+pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu eta bien artean bideratzen du. Administrazioa IsardVDI-ko VPN bidez egiten da (`10.2.0.0/16`). [SVG bertsioa](irudiak/sarea/sare_eskema.svg) (zoom egiteko).
+
+![Servers To You: sare-eskema eguneratua](irudiak/sarea/sare_eskema.png)
+
+### Zerbitzuen taula
+
+
 | Zerbitzua | Makina | IP (LAN / DMZ) | IP (VPN) | Zergatik hor |
 | :--- | :--- | :--- | :--- | :--- |
 | **DNS pribatua** (bind9) | `sty` | `192.168.10.153` | `10.2.46.157` | Barne-izenak (intranet, glpi, ftp, db...) LANean bakarrik; ez da Internetetik ikusten |

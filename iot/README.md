@@ -14,4 +14,4 @@ Arduino UNO ──USB serie──▶ rack_logger.py ──▶ MongoDB (sty, moni
 | `api_rack.service` | APIaren systemd zerbitzua | `sty` |
 
 Behar diren liburutegiak: `pip install pyserial pymongo flask flask-cors`.
-Dokumentazioa: [09_PROG.md](../docs/09_PROG.md) eta [07_HW.md](../docs/07_HW.md).
+Dokumentazioa: [07_HW.md](../docs/07_HW.md).

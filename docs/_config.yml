@@ -1,0 +1,6 @@
+title: Servers To You - ERRONKA 2
+description: STY taldearen dokumentazioa
+theme: jekyll-theme-cayman
+lang: eu
+exclude:
+  - "*.sh"

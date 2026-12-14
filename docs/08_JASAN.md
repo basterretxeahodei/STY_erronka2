@@ -1,11 +1,5 @@
 # JASAN - Jasangarritasun Plana
 
-**Modulua:** Jasangarritasuna Aplikatua (Sostengarritasuna)  
-**Enpresa:** Servers To You (STY)  
-**Erreferentzia-rubrika:** IE1 (%10.0) eta IE4 (%20.0) -> Pisu Osoa: %30.00
-
----
-
 ## 1. IE1 - Jasangarritasunaren hiru alderdiak
 
 | Alderdia | Helburua | Neurriak |

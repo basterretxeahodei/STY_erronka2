@@ -1,11 +1,5 @@
 # WAE & IAW - Web Aplikazioak eta Garapena
 
-**Moduluak:** Web Aplikazioen Ezarpena (WAE) eta Web Inguruneko Aplikazioak (IAW)
-**Helburua:** WordPress-en segurtasun kopiak eta leheneratzea, GitHub bidezko planifikazioa eta talde-lana, intranetaren garapena (login segurua, iruzkinak, kudeaketa-panela, kanpo-dependentziarik gabe) eta datuen fluxua.
-**Erreferentzia-rubrika:** WAE IE2 (%1), WAE IE4 (%9), WAE IE5 (%15), IAW IE6 (%15) -> Pisu osoa: %40.00
-
----
-
 ## Sarrera: web zerbitzuak
 
 | Zerbitzua | URL | Zerbitzaria | Nork erabiltzen du |

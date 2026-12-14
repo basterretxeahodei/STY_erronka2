@@ -64,19 +64,42 @@ openssl x509 -req -in certs/sty.es.csr -CA ca.crt -CAkey ca.key -CAcreateserial 
 
 ## 2. Segurtasun Aktiboa: Honeypot eta IDS (RA2)
 
-### 2.1. Honeypot Sistemaren Ezarpena (Cowrie / Dionaea / Honeyd)
+### 2.1. Honeypot Sistemaren Ezarpena (Cowrie)
 *Rubrika Aurreratua (10):* Software egokia aukeratu, sarean modu estrategikoan kokatu (erasotzaileak engainatzeko eta monitorizatzeko), eta erasoen detekzioa frogatu.
 
-* **Aukeratutako Softwarea eta Justifikazioa:** (Adib. Cowrie SSH/Telnet interakzio ertain/altuko tranpa).
-* **Kokapena:** DMZ edo barne sarea, erasotzaileek zerbitzari nagusia ustez erasotzen duten bitartean alertak jasotzeko.
-* **Konfigurazioa eta Alertak:**
-* **Simulatutako Erasoaren Froga eta Logak:**
+* **Aukeratutako softwarea: Cowrie** (SSH/Telnet honeypot-a, interakzio ertainekoa).
+* **Justifikazioa:**
+  - Gure zerbitzariak SSH bidez administratzen dira, eta Interneten eraso ohikoena SSH-ko indar gordinekoa da (pasahitzak asmatzen saiatzea). Cowriek SSH zerbitzari erreal bat **simulatzen** du.
+  - Erasotzaileari sartzen uzten dio eta Linux shell **faltsu** bat ematen dio. Horrela, erasotzaileak zer egiten duen ikusten da, sistema erreala arriskuan jarri gabe.
+  - Dena erregistratzen du: jatorriko IPa, probatutako erabiltzaile/pasahitzak, exekutatutako komandoak eta deskargatu nahi dituen fitxategiak (SHA-256 hash-arekin, gero aztertzeko).
+* **Kokapena:** makina **bereizi** batean (`styh`, IsardVDI), zerbitzari errealetatik (`sty`, `styw`, `stydmz`) kanpo. Erasotzaileak honeypot-a erasotzen duen bitartean, zerbitzari errealak ez dira ukitzen eta guk alerta jasotzen dugu.
+* **Konfigurazioa:** Cowrie **systemd zerbitzu** gisa dabil (`cowrie`), eta haren logak `journalctl`-ekin ikusten dira:
 ```bash
-# Erasotzailearen ekintza:
-ssh root@192.168.1.99 -p 2222
+sudo systemctl status cowrie
+journalctl -u cowrie -n 40 -o cat --no-pager
 ```
-* **Ebidentziak:**
-> *(Gehitu hemen erasotzailearen kredentzialen harrapaketa eta Honeypot logak)*
+
+* **Simulatutako erasoaren froga** (2026-12-14, `10.0.0.220` ekipotik):
+
+| Ordua | Erasotzaileak egindakoa | Cowriek erregistratutakoa |
+| :--- | :--- | :--- |
+| 12:32:32 | `root` gisa sartzen saiatu, pasahitzarekin | `login attempt [root/********] succeeded`: sartzen uzten dio, baina shell faltsu batean (`linux-x64-lsb` emulatua) |
+| 12:33:21 | `whoami` | `CMD: whoami` |
+| 12:33:21 | `uname -a` | `CMD: uname -a` |
+| 12:33:21 | `cat /etc/passwd` | `CMD: cat /etc/passwd`: ez du benetako fitxategia ikusten, Cowrieren faltsua baizik |
+| 12:33:21 | `wget http://ejemplo.com/malware.sh` | Malwarea deskargatzen saiatzea: URLa eta SHA-256 hash-a gordetzen ditu aztertzeko |
+
+```bash
+# Erasotzailearen ekintza (beste ekipo batetik):
+ssh root@<honeypot-aren IPa>
+whoami ; uname -a ; cat /etc/passwd ; wget http://ejemplo.com/malware.sh
+```
+
+* **Ebidentziak:** Cowrieren logak erasoaren une berean. Probatutako pasahitza ezkutatuta dago:
+
+![Cowrie: erasotzailearen saioa eta komandoak](irudiak/seg/01_cowrie_erasoa.png)
+
+> **Ondorioa:** erasotzaileak sistema bat "hackeatu" duela uste du, baina honeypot-ean dago. Guk haren IPa, erabilitako kredentzialak, komandoak eta deskargatu nahi zuen malwarea ezagutzen ditugu, eta informazio hori suebakian blokeatzeko edo IDSan arauak sortzeko erabil daiteke (ikus 2.2).
 
 ---
 

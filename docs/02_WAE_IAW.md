@@ -261,7 +261,11 @@ const res = await fetch('PHP/getALL/index.php?_=' + Date.now());
 const datos = await res.json();
 ```
 
-Egiaztapena: `grep -rniE "jquery|cdn|googleapis" /var/www/html/webapp2` → emaitzarik ez.
+**Egiaztapena** — [`scripts/wae/jquery_froga.sh`](../scripts/wae/jquery_froga.sh). Goian, **lehengo** bertsioa (jQuery `code.jquery.com` CDNtik kargatzen zen eta `$.ajax()` erabiltzen zen). Behean, **oraingoa** zerbitzarian bertan: `grep`-ek ez du jQuery, `$.ajax`, CDN edo Bootstrap-en arrastorik aurkitzen; `index.html`-ek `js/app.js` bakarrik kargatzen du, eta deia guztiak `fetch()` natiboarekin egiten dira, URL lokaletara:
+
+![jQuery kenduta: lehen eta orain](irudiak/wae/15_jquery_kenduta.png)
+
+> **Nabigatzailean ere ikus daiteke:** `https://intranet.sty.es` ireki → F12 → *Network* fitxa → orria berriro kargatu. Eskaera guztiak `intranet.sty.es`-era doaz (`index.html`, `app.js`, `PHP/...`); ez dago `code.jquery.com`-era edo beste domeinu batera doan eskaerarik.
 
 ### 3.5. Datuen fluxuaren diagrama
 

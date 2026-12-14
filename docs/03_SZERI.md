@@ -1,11 +1,5 @@
 # SZERI - Sareko Zerbitzuak eta Internet
 
-**Modulua:** Sareko Zerbitzuak eta Internet
-**Helburua:** DNS zerbitzari pribatua eta publikoa (zona zuzenak eta alderantzizkoak), web zerbitzariaren Virtual Host seguruak (HTTPS, gure **ziurtagiri-agintaritza propioa**, HTTP→HTTPS) eta FTP segurua (FTPS) erabiltzaile, talde eta baimenekin.
-**Erreferentzia-rubrika:** IE1 (%11.0), IE2 (%1.0), IE3 (%20.0), IE4 (%16.0) -> Pisu osoa: %48.00
-
----
-
 ## Sarrera: zerbitzuen kokapena
 
 | Zerbitzua | Makina | IP (LAN / DMZ) | IP (VPN) | Zergatik hor |

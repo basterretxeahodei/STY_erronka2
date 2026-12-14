@@ -1,11 +1,5 @@
 # SEG - Segurtasuna eta Datu Babesa
 
-**Modulua:** Segurtasuna eta Goi-Eskuragarritasuna  
-**Helburua:** Enpresaren informazio-segurtasunaren kudeaketa integrala: INCIBE/PILAR bidezko kontingentzia-plana, CA propio bidezko HTTPS, defentsa mekanismo aktiboak (Honeypot eta IDS), urruneko atzipen segurua (VPN), perimetroko suebakia (%100 arau zuzenekin) eta DBLO/RGPD legediaren betetzea (DBEA/AVPD barne).  
-**Erreferentzia-rubrika:** RA1 (%6.0), RA2 (%8.0), RA3 (%10.0), RA4 (%20.0), RA7 (%5.0) -> Pisu Osoa: %49.00
-
----
-
 ## 1. Kontingentzia Plana eta Azpiegitura Kriptografikoa (RA1)
 
 ### 1.1. Kontingentzia Plana (INCIBE & PILAR tresnak)

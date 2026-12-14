@@ -1,11 +1,5 @@
 # DBKSA - Datu-Baseak Kudeatzeko Sistemak
 
-**Modulua:** Datu-Baseak Kudeatzeko Sistemen Administrazioa
-**Helburua:** Intraneteko datu-basearen sarbide-kontrola (ikuspegiak, rolak, erabiltzaileak, urruneko sarbidea) eta administrazio-atazen automatizazioa (funtzioak, prozedurak eta triggerrak).
-**Erreferentzia-rubrika:** RA3 (%17.50) eta RA4 (%30.00) -> Pisu osoa: %47.50
-
----
-
 ## Sarrera
 
 Servers To You enpresaren intranetak (`webapp2`, `https://intranet.sty.es`) **MariaDB** datu-base bat erabiltzen du erabiltzaileak, iruzkinak eta WordPress-en segurtasun kopiak gordetzeko. Arduino sentsoreen datuak, berriz, **MongoDB**-n gordetzen dira (`monitor_rack` datu-basea) eta Flask API baten bidez erakusten dira; modulu honetan MariaDB-ko `intranet_db` datu-basea landu dugu.

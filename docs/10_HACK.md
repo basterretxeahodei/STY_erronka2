@@ -1,11 +1,5 @@
 # HACK - Hacking Etikoa eta Segurtasun Auditoria
 
-**Modulua:** Hacking Etikoa eta Sare Segurtasuna  
-**Helburua:** Proba-ingurune kontrolatuan eraso eta defentsa simulazioak burutzea: taldeak prestatutako makina ahula (vulnerable machine) sarean txertatzea, Kutxa Zuriko (White Box) ahultasun-auditoria integrala 3 fasetan egitea zerbitzari guztiei, eta Pentesting probak (ustiapena eta post-ustiapena) gauzatzea defentsa neurriak proposatuz.  
-**Erreferentzia-rubrika:** HACK IE2 (%32.00)
-
----
-
 ## 1. Taldeak Prestatutako Makina Ahula (Vulnerable Target)
 *Rubrika Aurreratua (10):* Taldeak berak prestatutako makina bat txertatu da sarean. Sare-konfigurazio isolatua du (ez dauka Interneterako irteerarik, baina barne LANetik irisgarria da), eta parametro guztiak (sare-konexioa, zerbitzuak eta gutxienez 3 ahultasun) xehetasunez dokumentatu dira.
 

@@ -235,4 +235,4 @@ sudo ufw enable
 * Datuen Babeserako Ordezkariaren (DBO / DPD) izendapena eta harremanetarako bidea. [FALTA]
 * Segurtasun-arrakalen jakinarazpen protokoloa (gehienez 72 ordutan DBEAra). [FALTA]
 
-[IRUDIA: TJE / RAT erregistroa eta jakinarazpen-protokoloa]
+

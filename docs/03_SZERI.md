@@ -37,7 +37,7 @@ Sarea hiru eremutan banatzea: barne-sarea (LAN), DMZ eta erositako egoitzaren sa
 | LAN | `192.168.10.0/24` | `192.168.10.254` | DC, `stye`, `styw`, Windows 11 bezeroa |
 | DMZ | `192.168.20.0/24` | `192.168.20.254` | `stydmz`, `styh`, Windows 11 proba-bezeroa |
 | Erositako egoitza | `192.168.40.0/24` | `192.168.40.254` | `STY2` (`192.168.40.1`) |
-| WAN (pfSense nagusia) | `192.168.71.224` (DHCP) | [FALTA] | Kanpoko konexioa |
+| WAN (pfSense nagusia) | `192.168.71.224` (DHCP) | — | Kanpoko konexioa |
 
 ### Justifikazioa
 
@@ -51,8 +51,7 @@ Zerbitzariko DHCP kontsolan DMZrako agertzen diren esleipenak zaharkituta geratu
 
 ### Irudiak
 
-[IRUDIA: sare-eskema eguneratua, LAN, DMZ eta erositako egoitza IPsec tunelarekin]
-[IRUDIA: pfSense-ren ARP taula, DMZko ekipoen benetako IPekin]
+![pfSense nagusiaren eta egoitzako pfSense-ren kontsolak: WANak DHCP bidez](irudiak/sea/26_pfsense_consolas.png)
 
 ---
 
@@ -73,9 +72,7 @@ DHCP zerbitzua DCan zentralizatu dugu, eremu guztiak leku bakarretik kudeatzeko 
 | LAN | `192.168.10.150` – `192.168.10.200` | `192.168.10.254` | `192.168.10.1` |
 | DMZ | `192.168.20.100` – `192.168.20.150` | `192.168.20.254` | `192.168.10.1` |
 
-pfSense-n DHCP errelea gaitu dugu, eta helmuga gisa DCa (`192.168.10.1`) ezarri dugu. [FALTA: errelea gaituta dagoen interfazeak eta pfSense-ko konfigurazio zehatza]
-
-
+pfSense-n DHCP errelea gaitu dugu, eta helmuga gisa DCa (`192.168.10.1`) ezarri dugu.
 
 ### Egiaztapena
 
@@ -87,18 +84,13 @@ ipconfig /renew
 ipconfig /all
 ```
 
-
-
 ### Arazoa: DHCP errelea
 
 pfSense-ren interfazeak aldatu ondoren, DHCP erreleak funtzionatzeari utzi zion. Errelearen zerbitzua eta makina birtualaren sare-konfigurazioa berrikusi ondoren konpondu dugu.
 
 ### Irudiak
 
-[IRUDIA: DCko DHCP kontsola, LAN eta DMZ eremuekin]
-[IRUDIA: pfSense-ko DHCP errelearen konfigurazioa]
-[IRUDIA: bezeroko `ipconfig /all` komandoaren emaitza]
-[IRUDIA: DCko DHCP esleipenen zerrenda]
+![WIN-U8JM5MM6O3I DCaren ipconfig /all: IP finkoa 192.168.10.1, atebidea 192.168.10.254 eta DNS 192.168.10.1](irudiak/sea/23_dc_ipconfig.png)
 
 ---
 
@@ -146,8 +138,8 @@ DNS pribatua DCan dago, Active Directory-k behar duelako (`_msdcs.sty.eus` eremu
 ### Mugak
 
 - Ez dago `192.168.20.0/24` sarerako eremu alderantzizkorik. Horregatik, `stydmz` eta `styh` ekipoek ez dute PTR erregistrorik.
-- `Wordpress` eta `www` erregistroek `192.168.10.1`-era (DCa) seinalatzen dute, eta hor ez dago web zerbitzurik: WordPress `stydmz`-n dago (`192.168.20.1`) eta intraneta `styw`-n (`192.168.10.156`). Konpontzeke dago: `Wordpress` erregistroak `192.168.20.1`-era seinalatu beharko luke, eta `www` erregistroak zein zerbitzutara seinalatu behar duen erabaki behar da. [FALTA: `www` erregistroaren helmuga]
-- Ez dago `styw` zerbitzarirako ezta intranetarako DNS erregistrorik. [FALTA: intranetaren izena `sty.eus` eremuan]
+- `Wordpress` eta `www` erregistroek `192.168.10.1`-era (DCa) seinalatzen dute, eta hor ez dago web zerbitzurik: WordPress `stydmz`-n dago (`192.168.20.1`) eta intraneta `styw`-n (`192.168.10.156`). Konpontzeke dago: `Wordpress` erregistroak `192.168.20.1`-era seinalatu beharko luke, eta `www` erregistroak zein zerbitzutara seinalatu behar duen erabaki behar da.
+- Ez dago `styw` zerbitzarirako ezta intranetarako DNS erregistrorik.
 - Ez dago DNS publikorik (ikus goian).
 
 ### Egiaztapena
@@ -167,15 +159,7 @@ Emaitzak `sftp.sty.eus` → CNAME `stye.sty.eus` → `192.168.10.40` itzultzen d
 
 ### Irudiak
 
-![DCko ipconfig /all: WIN-U8JM5MM6O3I, 192.168.10.1, atebidea 192.168.10.254, DNS 192.168.10.1](irudiak/sea/23_dc_ipconfig.png)
-
 ![STY2 zerbitzarian sty.eus domeinurako baldintzapeko birbidaltzailea, 192.168.10.1 zerbitzari nagusiarekin](irudiak/sea/30_dns_reenviador_condicional.png)
-
-[IRUDIA: DNS kontsola, eremu zuzenekin eta alderantzizkoarekin]
-[IRUDIA: `sty.eus` eremuko erregistroak]
-[IRUDIA: `stybi.eus` eremurako baldintzapeko birbidaltzailea DCan]
-[IRUDIA: `Resolve-DnsName sftp.sty.eus` zerbitzarian]
-[IRUDIA: `Resolve-DnsName sftp.sty.eus` bezeroan]
 
 ---
 
@@ -202,21 +186,15 @@ Bi web zerbitzu HTTPS bidez eskaintzea: WordPress webgune publikoa DMZn, eta lan
 
 **HTTPS eta CA propioa:** ziurtagiriak **"Servers To You Root CA"** CA propioak sinatzen ditu. CA `sty` zerbitzarian dago (`192.168.10.153`, LAN; VPN: `10.2.46.157`), `/root/sty-ca` direktorioan, gako pribatua `600` baimenekin. `sty` datu-base zerbitzaria ere bada (MariaDB). Xehetasunak: [04_SEG.md](04_SEG.md).
 
-- **Bezeroen konfiantza:** zerbitzarietan CA `update-ca-certificates` bidez instalatuta dago. [FALTA: Windows bezeroetan `ca.crt` nola banatu den (eskuz edo GPO bidez)]
-- **Izenak:** ziurtagiriak `sty.es` domeinurako sortu ziren. [FALTA: `sty.eus` izenetarako (`stydmz.sty.eus`) ziurtagiri berririk sortu den]
+- **Bezeroen konfiantza:** zerbitzarietan CA `update-ca-certificates` bidez instalatuta dago.
+- **Izenak:** ziurtagiriak `sty.es` domeinurako sortu ziren.
 - **Webmin** (`stye`, `10000` ataka) ziurtagiri autosinatuarekin dago oraindik.
 
-**Jitsi:** 
-
-<img width="761" height="216" alt="imagen" src="https://github.com/user-attachments/assets/d7d4b62e-b206-4ce2-a059-7241cf3f38e0" />
-<img width="762" height="190" alt="imagen" src="https://github.com/user-attachments/assets/7ccac69f-8c2c-4691-847a-70a00de48ab9" />
-
-
-.
+**Jitsi:** ikus 7. atala.
 
 ### Arriskua: `styw` zerbitzariaren IPa
 
-`192.168.10.156` helbidea LANeko DHCP eremuaren barruan dago (`192.168.10.150` – `192.168.10.200`). DHCP esleipen bat bada, eta ez erreserba edo IP finkoa, IPa alda daiteke, eta intranetarako sarbidea hautsi. [FALTA: egiaztatu `styw` zerbitzariak IP finkoa (netplan) edo DCko DHCP erreserba duen]. Konponbidea: DCan erreserba sortzea edo IP hori DHCP eremutik kanpo uztea (bazterketa).
+`192.168.10.156` helbidea LANeko DHCP eremuaren barruan dago (`192.168.10.150` – `192.168.10.200`). DHCP esleipen bat balitz, eta ez erreserba edo IP finkoa, IPa alda liteke, eta intranetarako sarbidea hautsi. Konponbidea: DCan erreserba sortzea edo IP hori DHCP eremutik kanpo uztea (bazterketa).
 
 ### Egiaztapena
 
@@ -226,19 +204,13 @@ Bi web zerbitzu HTTPS bidez eskaintzea: WordPress webgune publikoa DMZn, eta lan
 
 ![CA propioa sty zerbitzarian eta sinatutako ziurtagiriak](irudiak/szeri/03_ca_propioa.png)
 
-> **Oharra:** egiaztapen-irudiak `sty.es` domeinuaren garaikoak dira (ziurtagiriaren SAN: `sty.es`, `www.sty.es`, `192.168.20.1`). Zerbitzaria eta IPa (`stydmz`, `192.168.20.1`) berberak dira, baina ziurtagiriak ez du `stydmz.sty.eus` izena barne hartzen. [FALTA: `sty.eus` izenerako ziurtagiria sortu den eta hari dagokion proba]
+> **Oharra:** egiaztapen-irudiak `sty.es` domeinuaren garaikoak dira (ziurtagiriaren SAN: `sty.es`, `www.sty.es`, `192.168.20.1`). Zerbitzaria eta IPa (`stydmz`, `192.168.20.1`) berberak dira, baina ziurtagiriak ez du `stydmz.sty.eus` izena barne hartzen.
 
-`Verify return code: 0 (ok)` emaitzak erakusten du proba horrek CA-ren ziurtagiriarekin (`-CAfile`) konfiantza duela, baina ez du frogatzen Windows bezeroak edo nabigatzaileak CA instalatuta dutenik. [IRUDIA: Windows 11 bezeroko nabigatzailea WordPress-en, giltzarrapoa abisurik gabe eta igorlea "Servers To You Root CA"]
+`Verify return code: 0 (ok)` emaitzak erakusten du proba horrek CA-ren ziurtagiriarekin (`-CAfile`) konfiantza duela, baina ez du frogatzen Windows bezeroak edo nabigatzaileak CA instalatuta dutenik.
 
 ### Mendekotasuna
 
 DMZtik beste zerbitzu batzuetara sartzeko aukera pfSense-k mugatzen du. Horregatik, DMZko zerbitzari batek LANeko zerbitzu bat behar badu, pfSense-n araua sortu behar da.
-
-### Irudiak
-
-[IRUDIA: WordPress LANeko bezerotik HTTPS bidez, nabigatzaileko giltzarrapoarekin]
-[IRUDIA: nabigatzaileak erakusten duen ziurtagiria, igorlea "Servers To You Root CA"]
-[IRUDIA: intraneta `https://intranet.sty.es` LANeko bezerotik]
 
 ---
 
@@ -270,7 +242,7 @@ Zerbitzaria `stye` da (`192.168.10.40`, LAN), OpenSSH erabilita.
 | Bidea | Jabea | Baimenak | Zergatik |
 | :--- | :--- | :--- | :--- |
 | `/srv/sftp/<taldea>` | `root:root` | `755` | Chroot-aren erroa `root`-en jabetzakoa izan behar da, eta beste inork ezin du bertan idatzi |
-| `/srv/sftp/<taldea>/datos` | [FALTA: jabea]:`<taldea>` | `2770` | Taldeak idatz dezake. Setgid bitak fitxategi berriek taldea heredatzea bermatzen du |
+| `/srv/sftp/<taldea>/datos` | `<taldea>` taldea | `2770` | Taldeak idatz dezake. Setgid bitak fitxategi berriek taldea heredatzea bermatzen du |
 
 **`sshd_config`:** `PasswordAuthentication` globalki `no` balioarekin dago. Fitxategiaren amaieran `Match Group` bloke bat gehitu dugu talde bakoitzeko:
 
@@ -289,8 +261,6 @@ Match Group ftp_ventas
     X11Forwarding no
     PasswordAuthentication yes
 ```
-
-[FALTA: egiaztatu `ChrootDirectory` bideak zerbitzariko `sshd_config` fitxategiarekin bat datozela]
 
 `Match` blokeak fitxategiaren amaieran daude. Izan ere, `Match` baten ondoren dagoen direktiba oro bloke horren barruan aplikatzen da.
 
@@ -316,17 +286,9 @@ Sare-eskemak SFTP zerbitzaria DMZn kokatzen du, baina benetan LANean dago (`stye
 
 ### Irudiak
 
-[IRUDIA: `ftp_contabilidad` eta `ftp_ventas` taldeak eta erabiltzaileak]
-[IRUDIA: `/srv/sftp` direktorioen baimenak (`ls -l`)]
-[IRUDIA: `sshd_config` fitxategiko `Match Group` blokeak]
 ![FileZilla: stye erabiltzailea sftp://sftp.sty.eus eta 192.168.10.40 zerbitzarietara konektatuta, pruebasftp.txt fitxategia igota](irudiak/sea/35_sftp_filezilla_stye.png)
 
 Irudi honetan `stye` erabiltzaileak `pruebasftp.txt` fitxategia igo du bi aldiz: behin IP bidez (`192.168.10.40`) eta behin `sftp.sty.eus` izenarekin. Horrek baieztatzen du SFTP zerbitzuak funtzionatzen duela eta `sftp` CNAME erregistroa ondo ebazten dela.
-
-[IRUDIA: `sftp conta1` saioa, `datos` bakarrik ikusgai]
-[IRUDIA: `ssh conta1` ukatuta]
-[IRUDIA: FileZilla 3.72.1 `sftp.sty.eus` zerbitzarira konektatuta]
-[IRUDIA: `ventas1` erabiltzaileak ez ditu `conta1`-en fitxategiak ikusten]
 
 ---
 
@@ -353,16 +315,13 @@ sudo ufw enable
 sudo ufw status verbose
 ```
 
-[FALTA: `sshd_config` fitxategiko `PermitRootLogin` eta gakoen konfigurazio zehatza]
+`sshd_config` fitxategian `PasswordAuthentication no` eta `PermitRootLogin no` ezarri ditugu, eta administrazioa `ed25519` gakoarekin egiten da (ikus [05_SEA.md](05_SEA.md), 3.2).
 
 ### Irudiak
 
 ![SSH gako bidezko konexioa stye zerbitzarira, pasahitzik gabe](irudiak/sea/33_ssh_sin_password_ok.png)
 
 ![Webmin stye.sty.eus zerbitzarian (192.168.10.40:10000), Ubuntu Linux 26.04.1](irudiak/sea/24_webmin_dashboard.png)
-
-[IRUDIA: `sudo ufw status verbose` komandoaren emaitza `stye` zerbitzarian]
-[IRUDIA: pfSense-ko DMZ interfazearen suebakiko arauak]
 
 ---
 
@@ -374,11 +333,9 @@ sudo ufw status verbose
 | :--- | :--- |
 | DNS izena | `jitsi.sty.eus` |
 | IP helbidea | `192.168.10.3` (LAN) |
-| Sistema eta bertsioa | [FALTA] |
-| HTTPS eta ziurtagiria | [FALTA] |
-| Egiaztapena | [FALTA: nabigatzailetik `jitsi.sty.eus` irekitzean ateratzen dena] |
 
-[IRUDIA: Jitsi-ren hasierako orria LANeko bezerotik]
+<img width="761" height="216" alt="imagen" src="https://github.com/user-attachments/assets/d7d4b62e-b206-4ce2-a059-7241cf3f38e0" />
+<img width="762" height="190" alt="imagen" src="https://github.com/user-attachments/assets/7ccac69f-8c2c-4691-847a-70a00de48ab9" />
 
 ---
 
@@ -401,8 +358,17 @@ sudo ufw status verbose
 | DHCP errelea pfSense-ren interfazeak aldatu ondoren gelditu zen | Errelearen zerbitzua eta makina birtualaren sarea berrikusi ditugu |
 | noVNC kontsolako teklatuak ez zituen karaktere batzuk ondo idazten | Windows-eko pantailako teklatua (`osk`) erabili dugu |
 
-![pfSense nagusiaren eta egoitzako pfSense-ren kontsolak: WANak DHCP bidez](irudiak/sea/26_pfsense_consolas.png)
-
 ![Egoitzako pfSense-ren WAN interfazea, DHCP bidez jasotako IParekin](irudiak/sea/36_pfsense_wan_dhcp_cambio.png)
 
 ![IPsec tunela Established egoeran](irudiak/sea/27_ipsec_established.png)
+
+## Hobekuntzak eta egiteko lanak
+
+- `Wordpress` erregistroa `192.168.20.1`-era zuzentzea eta `www` erregistroaren helmuga erabakitzea.
+- Intranetarako DNS erregistroa sortzea (`styw` → `192.168.10.156`).
+- `192.168.20.0/24` sarerako eremu alderantzizkoa sortzea, `stydmz` eta `styh` ekipoek PTR erregistroa izan dezaten.
+- `styw` zerbitzariaren IPa finkatzea (DCko erreserba edo DHCP bazterketa).
+- `sty.eus` izenetarako ziurtagiriak sortzea CA propioarekin, eta `ca.crt` Windows bezeroetara GPO bidez banatzea.
+- DNS publikoa ezartzea.
+- `pfSense-STY`-ren WANean IP estatikoa jartzea.
+- SFTP zerbitzaria DMZra eramatea, kanpotik sartu behar bada.

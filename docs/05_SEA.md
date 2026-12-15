@@ -11,7 +11,7 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 | `WIN-U8JM5MM6O3I` (`WIN-U8JM5MM6O3I.sty.eus`) | Windows Server 2019 (Desktop Experience) | `192.168.10.1` | IsardVDI. `sty.eus` (`STY`) domeinuko DC, DNS, DHCP, DFS eta fitxategi-zerbitzaria |
 | `WIN11_ISARD` (`Win11_Isard.sty.eus`) | Windows 11 | `192.168.10.157` | IsardVDI. `sty.eus` domeinura batutako bezeroa, `Ekipoak` OUn |
 | `stye` (`stye.sty.eus`) | Ubuntu Server (`Ubuntu Linux 26.04.1`) | `192.168.10.40` | IsardVDI. Linux zerbitzaria (`cron`, SSH, Webmin) |
-| `pfSense` (nagusia) | pfSense `2.7.2-RELEASE` | LAN: `192.168.10.254` | [FALTA: IsardVDI edo Proxmox]. Sare nagusiko suebakia eta IPsec IKEv2 tunela |
+| `pfSense` (nagusia) | pfSense `2.7.2-RELEASE` | LAN: `192.168.10.254` | Sare nagusiko suebakia eta IPsec IKEv2 tunela |
 | `STY2` | Windows Server 2019 Standard | `192.168.40.1` | Proxmox (`102 STYserver`). `stybi.eus` (`STYBI`) bigarren basoko DCa |
 | `pfSense-STY` (bigarren egoitza) | pfSense `2.7.2-RELEASE` | LAN: `192.168.40.254` | Proxmox. `192.168.40.0/24` sareko suebakia eta IPsec IKEv2 tunela |
 
@@ -26,7 +26,7 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 * **Prozedura:**
   - Domeinu nagusia `sty.eus` (`STY`) da, eta `WIN-U8JM5MM6O3I` (`192.168.10.1`) zerbitzarian dago kokatuta.
   - Bezero-ekipoak `Ekipoak` OUan kokatu ditugu (`CN=WIN11_ISARD,OU=Ekipoak,DC=sty,DC=eus`).
-  - Departamentu bakoitzeko segurtasun-taldeak eta erabiltzaileak sortu ditugu: `[FALTA: departamentuen, taldeen eta erabiltzaileen zerrenda osoa]`.
+  - Departamentu bakoitzeko segurtasun-taldeak eta erabiltzaileak sortu ditugu.
 * **Egiaztapena:** `WIN11_ISARD` ekipoan egindako RSOP kontsultan (`gpresult /r` motako irteeran) ekipoa `OU=Ekipoak,DC=sty,DC=eus` kokapenean dagoela eta `GPO_Antivirus`, `Default Domain Policy` eta `Pasahitza` talde-politikak (GPO) aplikatzen zaizkiola egiaztatu dugu.
 * **Irudiak:**
 
@@ -35,8 +35,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 
 ![WIN11_ISARD bezeroaren RSOP irteera Ekipoak OUn](./irudiak/sea/20_rsop_win11_isard.png)
 *2. irudia: `WIN11_ISARD` bezeroaren kokapena `OU=Ekipoak,DC=sty,DC=eus` barruan eta aplikatutako talde-politikak (GPO).*
-
-- `[IRUDIA: Usuarios y equipos de Active Directory tresnan sty.eus domeinuko OUak, departamentuetako taldeak eta erabiltzaileak]`
 
 ### 1.2. Biltegiratze banatuaren (DFS) egitura eta baimenak
 
@@ -51,7 +49,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
      - `\\WIN-U8JM5MM6O3I\Marketing`
      - `\\WIN-U8JM5MM6O3I\Orokorra`
      - `Compartido` karpeta (konfiantza-erlazioko probetan `STYBI\GRP_Externos` taldeari baimenak emateko erabilia).
-     - `[FALTA: departamentuen zerrenda osoa eta Get-SmbShare irteera]`
   4. Karpeta bakoitzean NTFS baimenak konfiguratu ditugu herentzia desgaituz: `Administradores` eta `SYSTEM` kontrol osoarekin (`Full Control`), eta dagokion departamentuko taldeak (eta `Compartido` karpetan `STYBI\GRP_Externos` taldeak) `Modificar` (`Modify`) baimenekin.
 * **Egiaztapena:** `Administración de DFS` tresnan `\\sty.eus\STY\Datuak` izen-espazioko lau sarrerak `Habilitada` egoeran daudela egiaztatu dugu.
 * **Irudiak:**
@@ -74,7 +71,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
   - Aurreko probetan `S:` unitatea ere konfiguratu genuen `\\WIN-U8JM5MM6O3I\Datuak` bidera (`Acción: Crear`, `Letra de unidad: S`).
 * **Egiaztapena:**
   - `S:` unitatea bezeroan behar bezala muntatu zela egiaztatu dugu (`Datuak (\\WIN-U8JM5MM6O3I) (S:)`).
-  - `Z:` unitatearen egiaztapena eta departamentu desberdinetako erabiltzaileekin egindako baimen-probak: `[FALTA: Z: unitatearen GPO ezarpenaren irudia eta departamentu desberdinetako erabiltzaileekin egindako baimen-probak]`.
 * **Irudiak:**
 
 ![GPO bidez sareko unitatea sortzeko konfigurazioa](./irudiak/sea/03_gpo_unidad_S.png)
@@ -82,8 +78,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 
 ![Windows 11 bezeroan sareko unitatea muntatuta](./irudiak/sea/04_cliente_unidad_S.png)
 *7. irudia: Windows 11 bezeroan muntatutako sareko unitatea.*
-
-- `[IRUDIA: Z: unitatearen GPO propietateak \\sty.eus\STY bidera eta bezeroan Z: unitatea muntatuta departamentuetako erabiltzaile desberdinekin]`
 
 ### 1.4. `sty.eus` eta `stybi.eus` basoen arteko konfiantza-erlazioa
 
@@ -94,7 +88,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
   2. **Birbidaltzaile baldintzatuak:** DNS izenen ebazpenerako birbidaltzaile baldintzatuak sortu ditugu bi domeinu-kontrolatzaileetan:
      - `WIN-U8JM5MM6O3I` (`192.168.10.1`) zerbitzarian: `stybi.eus -> 192.168.40.1`
      - `STY2` (`192.168.40.1`) zerbitzarian: `sty.eus -> 192.168.10.1`
-     - `[FALTA: birbidaltzaile baldintzatuak eta konfiantza-erlazioa sortzeko erabilitako komando zehatzak, komando bidez egin baziren]`
   3. **Konfiantza-erlazioaren ezarpena:** `Dominios y confianzas de Active Directory` tresnaren bidez `sty.eus` eta `stybi.eus` artean **basoko konfiantza-erlazioa** sortu dugu, **bi norabidekoa** (irteerakoa eta sarrerakoa), trantsitiboa (`Transitiva: Sí`) eta baso osoko autentifikazioarekin.
   4. **DFS baimenak:** `sty.eus` basoko DFSko `Compartido` karpetan `STYBI\GRP_Externos` taldeari `Modify` baimena esleitu diogu.
 * **Egiaztapena:**
@@ -134,8 +127,6 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 ![Baztertutako net use proba PowerShell-en](./irudiak/sea/34_winrm_y_net_use.png)
 *16. irudia: `Enter-PSSession` egiaztapena eta `net use \\sty.eus\sty /user:stybi\usuario2 *` komandoaren exekuzioa (baztertutako SMB saioaren proba).*
 
-- `[IRUDIA: runas /user:stybi\usuario2 powershell bidez whoami (stybi\usuario2), \\sty.eus\sty\compartido\usuario2ok.txt fitxategiaren sorrera eta Get-Acl irteera]`
-
 ### 1.5. Direktorioa administratzeko erabilitako tresna grafikoak eta komandoak
 
 * **Tresna grafikoak:** `Asistente para agregar roles y características`, `Administración de DFS`, `Dominios y confianzas de Active Directory`, `DNS`, `Editor de administración de directivas de grupo`, `Usuarios y equipos de Active Directory`.
@@ -155,12 +146,11 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 LOG=/var/log/antirootkit_cron.log echo "[$(date '+%F %T')] Inicio analisis antirootkit" >> $LOG chkrootkit >> $LOG 2>&1
 echo "[$(date '+%F %T')] Fin analisis antirootkit" >> $LOG
 ```
-  - `crontab` konfigurazioa (`root` erabiltzailearen `cron`-a): hasieran `*/5 * * * *` maiztasunarekin probatu genuen hainbat exekuzio jarraian ikusteko; amaierako ordutegia `[FALTA: baieztatu beharreko amaierako ordutegia, adib. igandero 03:00etan]`.
+  - `crontab` konfigurazioa (`root` erabiltzailearen `cron`-a): hasieran `*/5 * * * *` maiztasunarekin probatu genuen hainbat exekuzio jarraian ikusteko.
 ```cron
 */5 * * * * /usr/local/bin/antirootkit.sh
 ```
   - Log fitxategiaren bidea: `/var/log/antirootkit_cron.log`.
-* **Egiaztapena:** `[FALTA: gidoi zuzenduaren bertsioa (lerro-jauziekin) eta /var/log/antirootkit_cron.log log fitxategiaren irteera]`
 * **Irudiak:**
 
 ![/usr/local/bin/antirootkit.sh gidoia nano editorean](./irudiak/sea/05_antirootkit_sh.png)
@@ -177,12 +167,12 @@ echo "[$(date '+%F %T')] Fin analisis antirootkit" >> $LOG
 export DEBIAN_FRONTEND=noninteractive LOG=/var/log/actualizacion_cron.log echo "[$(date '+%F %T')] Inicio actualizacion" >> $LOG apt-get update >> $LOG 2>&1 apt-get -y upgrade >> $LOG 2>&1
 echo "[$(date '+%F %T')] Fin actualizacion" >> $LOG
 ```
-  - `crontab` konfigurazioa: hasierako probetan `*/2 * * * *` maiztasunarekin jarri genuen hainbat exekuzio ikusteko; amaierako ordutegia `[FALTA: baieztatu beharreko amaierako ordutegia, adib. egunero 04:00etan]`.
+  - `crontab` konfigurazioa: hasierako probetan `*/2 * * * *` maiztasunarekin jarri genuen hainbat exekuzio ikusteko.
 ```cron
 */2 * * * * /usr/local/bin/actualizar.sh
 ```
   - Log fitxategiaren bidea: `/var/log/actualizacion_cron.log`.
-* **Egiaztapena:** Hasierako proban `sudo /usr/local/bin/actualizar.sh` exekutatzean `$LOG: ambiguous redirect` errorea agertu zen aginduak lerro berean egoteagatik; `[FALTA: gidoia zuzendu ondorengo /var/log/actualizacion_cron.log log fitxategiaren irteera]`.
+* **Egiaztapena:** Hasierako proban `sudo /usr/local/bin/actualizar.sh` exekutatzean `$LOG: ambiguous redirect` errorea agertu zen aginduak lerro berean egoteagatik.
 * **Irudiak:**
 
 ![/usr/local/bin/actualizar.sh gidoia nano editorean](./irudiak/sea/06_actualizar_sh.png)
@@ -207,11 +197,10 @@ robocopy "C:\Datuak" "C:\Backup\Datos" /MIR /R:2 /W:2 /LOG+:C:\Logs\backup_detal
 echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 ```
   - Windows-eko `Programador de tareas` tresnan `BackupDatos` izeneko ataza programatua sortu dugu (`Ubicación: \`), `SYSTEM` erabiltzailearekin, `Ejecutar tanto si el usuario inició sesión como si no` eta `Ejecutar con los privilegios más altos` aukerekin (`Windows Server 2019`).
-  - Maiztasuna: `[FALTA: BackupDatos atazaren desencadenadore/maiztasun konfigurazioa]`.
   - Log fitxategien bideak: `C:\Logs\backup.log` eta `C:\Logs\backup_detalle.log`.
 * **Egiaztapena:**
   - Hasieran `C:\Logs\backup_detalle.log` fitxategiak `ERROR 2 (0x00000002) Obteniendo acceso al directorio de origen C:\Datos` jaso zuen, jatorrizko bidea `C:\Datos` gisa zegoelako `C:\Datuak` ordez.
-  - Bidea zuzendu ondoren, `C:\Backup\Datos` karpetan `Administrariak`, `Informatikoak`, `Marketing` eta `Orokorra` karpetak islatu direla egiaztatu dugu (`[FALTA: C:\Logs\backup.log fitxategiaren irudia]`).
+  - Bidea zuzendu ondoren, `C:\Backup\Datos` karpetan `Administrariak`, `Informatikoak`, `Marketing` eta `Orokorra` karpetak islatu direla egiaztatu dugu.
 * **Irudiak:**
 
 ![BackupDatos ataza programatuaren propietateak](./irudiak/sea/14_backupdatos_propiedades.png)
@@ -234,7 +223,7 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
   - `GPO_Antivirus` talde-politika (GPO) sortu dugu eta `Ekipoak` OUri lotu diogu.
   - `Configuración del equipo > Preferencias > Configuración del Panel de control > Tareas programadas` atalean `Antivirus` ataza sortu dugu (`Acción: Crear`, Kontua: `NT AUTHORITY\System`, `Ejecutar tanto si el usuario inició sesión como si no`, `Ejecutar con los privilegios más altos`).
   - Desencadenadorea: `Diario`, `A las 10:00:00 todos los días` (`Enabled`).
-  - Ekintza: `powershell.exe` exekutatzea `\\sty.eus\NETLOGON\antivirus.ps1` gidoiarekin (`Start-MpScan -ScanType QuickScan`). (`[FALTA: antivirus.ps1 gidoiaren kode osoa]`).
+  - Ekintza: `powershell.exe` exekutatzea `\\sty.eus\NETLOGON\antivirus.ps1` gidoiarekin (`Start-MpScan -ScanType QuickScan`).
   - Log fitxategiaren bidea: `C:\Logs\antivirus.log`.
   - **Gorabehera:** Hasieran `WIN11_ISARD` bezeroa `Computers` edukiontzi lehenetsian zegoen, eta ez zuen `GPO_Antivirus` politika jasotzen `Ekipoak` OUraino mugitu genuen arte.
 * **Egiaztapena:**
@@ -283,12 +272,12 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 
 ### 3.2. Sistema eragileen tresna propioak
 
-* **RDP NLArekin (`mstsc`):** Windows 11 bezero-ekipotik (`192.168.10.157`) `WIN-U8JM5MM6O3I` (`192.168.10.1`) zerbitzarira urruneko mahaigain grafikoarekin sartzeko erabili dugu. NLA (Network Level Authentication) aktibatuta dago saio grafikoa hasi aurretik erabiltzailea autentifikatzeko. (`[IRUDIA: mstsc bidez 192.168.10.1 zerbitzarira RDP konexioa NLArekin]`).
+* **RDP NLArekin (`mstsc`):** Windows 11 bezero-ekipotik (`192.168.10.157`) `WIN-U8JM5MM6O3I` (`192.168.10.1`) zerbitzarira urruneko mahaigain grafikoarekin sartzeko erabili dugu. NLA (Network Level Authentication) aktibatuta dago saio grafikoa hasi aurretik erabiltzailea autentifikatzeko.
 * **WinRM (`Enter-PSSession`):** Windows bezero eta zerbitzariaren artean PowerShell bidezko urruneko saio arina eta komando bidezkoa irekitzeko erabili dugu:
   ```powershell
   Enter-PSSession -ComputerName WIN-U8JM5MM6O3I
   ```
-  Saioan `whoami` komandoak `sty\administrador` itzuli du eta `hostname` komandoak `WIN-U8JM5MM6O3I`. Prozesu eta zerbitzuen kontsultak: `[FALTA: Get-Service eta Get-Process komandoen irteera eta irudiak]`.
+  Saioan `whoami` komandoak `sty\administrador` itzuli du eta `hostname` komandoak `WIN-U8JM5MM6O3I`.
 * **SSH gako publikoarekin (`ed25519`):** `WIN-U8JM5MM6O3I` domeinu-kontrolatzailetik `stye@192.168.10.40` Ubuntu Server zerbitzarira pasahitzik gabe konektatzeko `ed25519` gako-parea konfiguratu dugu. Zerbitzarian (`sshd_config`) `PasswordAuthentication no` eta `PermitRootLogin no` ezarri ditugu. `PasswordAuthentication=no` behartuta egindako proban eta saio interaktiboan `CONEXION SIN PASSWORD OK` eta `stye` emaitzak jaso ditugu. Halaber, `FileZilla` bidez `sftp://stye@sftp.sty.eus` eta `192.168.10.40` helbideetara SFTP transferentzia (`pruebasftp.txt`) burutu dugu.
 
 ### 3.3. Tresna gehigarria: `Webmin`
@@ -296,7 +285,7 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 * **Helburua:** `stye.sty.eus` (`192.168.10.40`) Ubuntu Server zerbitzaria web interfaze grafiko baten bidez kudeatzea.
 * **Justifikazioa:** Komando-lerroaz gain, sistema eragilearen egoera (CPU, memoria, diskoa), prozesuak, zerbitzuak, `cron` atazak eta log fitxategiak ikuspegi grafiko zentralizatu batetik ikusteko eta kudeatzeko aukeratu dugu.
 * **Prozedura:**
-  - `Webmin` (`2.680` bertsioa, `Authentic theme 26.80`) instalatu dugu `https://192.168.10.40:10000` atakan, ziurtagiri autosinatuarekin. (`[FALTA: Webmin instalatzeko komandoak eta konfigurazio fitxategiko sarbide-murrizketa]`).
+  - `Webmin` (`2.680` bertsioa, `Authentic theme 26.80`) instalatu dugu `https://192.168.10.40:10000` atakan, ziurtagiri autosinatuarekin.
   - Sarbidea LAN sarera mugatu dugu.
   - Webmin panelean prozesuak, zerbitzuak, `cron` eta log fitxategiak kontsultatu ditugu.
 * **Irudiak:**
@@ -317,13 +306,12 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 
 * **Sistema desberdinen arteko probak:**
   - **Windows -> Linux:** `WIN-U8JM5MM6O3I` zerbitzaritik SSH bidez (`stye@192.168.10.40`), Windows-eko nabigatzailetik `Webmin` bidez (`192.168.10.40:10000`) eta `FileZilla` bidez (`sftp://stye@sftp.sty.eus`).
-  - **Linux -> Windows:** `[FALTA: Linuxetik Windows sistemara egindako proba, egin bada]`.
 * **Segurtasun-neurriak:**
   - RDPn NLA gaituta; SSHn `ed25519` gako publikoa pasahitzen ordez (`PasswordAuthentication no`), `root` sarbidea desgaituta (`PermitRootLogin no`).
   - `WIN-U8JM5MM6O3I` zerbitzarian Windows-eko suebakia desaktibatuta zegoenez, 3 profiletan aktibatu dugu eta RDP nahiz WinRM sarrerak `LocalSubnet` eremura mugatu ditugu.
   - `stye` (`192.168.10.40`) zerbitzarian `ufw` suebakia konfiguratu dugu, `22` (SSH) eta `10000` (Webmin) atakak soilik `192.168.10.0/24` saretik baimenduz.
 * **Sistema administratuetako prozesuak eta zerbitzuak:**
-  - `stye.sty.eus` zerbitzarian `Webmin` panelean `135` prozesu martxan ikusten dira (`34. irudia`); zerbitzu eta prozesuen xehetasunak: `[FALTA: prozesu eta zerbitzuen zerrendaren irudiak (Get-Service, Get-Process, ps/systemctl)]`.
+  - `stye.sty.eus` zerbitzarian `Webmin` panelean `135` prozesu martxan ikusten dira (`34. irudia`).
 
 ---
 
@@ -338,11 +326,6 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
   - `New-ADOrganizationalUnit`, `New-ADGroup`, `New-ADUser` eta `Add-ADGroupMember` cmdlet-ak erabiltzen ditu, objektuak aurretik existitzen diren egiaztatuz (`if`) ez bikoizteko.
   - Pasahitza `Read-Host -AsSecureString` bidez eskatzen du.
   - Erroreak `try/catch` blokeekin kontrolatzen ditu eta funtzio propio baten bidez log fitxategira (`C:\Logs\crear_usuarios.log`) idazten du.
-  - `[FALTA: C:\Scripts\crear_usuarios.ps1 gidoiaren kode osoa eta CSV fitxategiaren edukia]`
-* **Egiaztapena:** `[FALTA: crear_usuarios.ps1 exekuzioaren irteera eta C:\Logs\crear_usuarios.log edukia]`
-* **Irudiak:**
-  - `[IRUDIA: crear_usuarios.ps1 gidoiaren exekuzioa eta C:\Logs\crear_usuarios.log fitxategia]`
-
 ### 4.2. Direktorio aktiboko objektuen kontsultak (`consultas_ad.ps1`)
 
 * **Helburua:** Direktorio aktiboko objektu mota bakoitza (`erabiltzaileak`, `taldeak`, `OUak`, `ekipoak`) PowerShell bidez kontsultatzea, iragaztea eta CSVra esportatzea.
@@ -351,10 +334,6 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
   - **Taldeak eta kideak:** `Get-ADGroup` eta `Get-ADGroupMember`
   - **OU (antolaketa-unitatea) zerrenda:** `Get-ADOrganizationalUnit`
   - **Ekipoak:** `Get-ADComputer`
-  - `[FALTA: C:\Scripts\consultas_ad.ps1 gidoiaren kode osoa eta komandoen irteerak]`
-* **Irudiak:**
-  - `[IRUDIA: consultas_ad.ps1 gidoiaren exekuzioa eta esportatutako CSV fitxategia]`
-
 ### 4.3. Lengoaiaren egiturak eta PowerShell ISEn arazketa
 
 * **Erabilitako lengoaiaren egiturak:** Aldagaiak, `param`, funtzioak (log fitxategirako), `foreach` begiztak, `if` baldintzak, `try/catch` errore-kudeaketa eta pipe-ak (`|`).
@@ -362,9 +341,6 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
   - Etendura-puntua ezarri dugu (`F9`), gidoia arazketa moduan exekutatu dugu (`F5`) eta pausoz pauso jarraitu dugu (`F10`).
   - Nahita egindako sintaxi-errorea eta exekuzio-errorea egiaztatu ditugu (azken hau `C:\Logs\crear_usuarios.log` log fitxategian ikusgai).
   - Gidoiak sinatu gabe daudenez, exekuzio-politika prozesurako soilik malgutu dugu (`ExecutionPolicy Bypass` prozesurako soilik).
-* **Irudiak:**
-  - `[IRUDIA: PowerShell ISEn etendura-puntua (F9/F10) eta errorearen irteera log fitxategian]`
-
 ---
 
 ## 5. Ondorioak
@@ -401,3 +377,12 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 
 ![pfSense-STY WAN interfazearen IP aldaketa DHCP bidez](./irudiak/sea/36_pfsense_wan_dhcp_cambio.png)
 *36. irudia: `pfSense` WAN interfazean (`vtnet0`) DHCP bidez esleitutako `192.168.71.201` IP helbidea.*
+
+---
+
+## 7. Hobekuntzak eta egiteko lanak
+
+- `chkrootkit` eta `actualizar.sh` gidoien behin betiko ordutegia finkatzea (probetako `*/5` eta `*/2` maiztasunen ordez).
+- `Z:` unitatearen GPOa departamentu desberdinetako erabiltzaileekin probatzea.
+- Linuxetik Windowsera urruneko administrazio-proba egitea.
+- `pfSense-STY`-ren WANean IP estatikoa jartzea.

@@ -77,7 +77,7 @@ DHCP zerbitzua DCan zentralizatu dugu, eremu guztiak leku bakarretik kudeatzeko 
 
 pfSense-n DHCP errelea gaitu dugu, eta helmuga gisa DCa (`192.168.10.1`) ezarri dugu. [FALTA: errelea gaituta dagoen interfazeak eta pfSense-ko konfigurazio zehatza]
 
-> **Oharra:** DMZ eremuaren tartea (`.100` – `.150`) ez dugu oraindik DCko kontsolan berretsi. Berresteko: *Herramientas > DHCP > DMZ eremua*. [IRUDIA: DCko DHCP kontsola, DMZ eremuaren tartearekin]
+
 
 ### Egiaztapena
 
@@ -89,7 +89,7 @@ ipconfig /renew
 ipconfig /all
 ```
 
-[FALTA: `ipconfig /all` komandoaren emaitza]
+
 
 ### Arazoa: DHCP errelea
 
@@ -209,6 +209,7 @@ Bi web zerbitzu HTTPS bidez eskaintzea: WordPress webgune publikoa DMZn, eta lan
 - **Webmin** (`stye`, `10000` ataka) ziurtagiri autosinatuarekin dago oraindik.
 
 **Jitsi:** 
+
 <img width="761" height="216" alt="imagen" src="https://github.com/user-attachments/assets/d7d4b62e-b206-4ce2-a059-7241cf3f38e0" />
 <img width="762" height="190" alt="imagen" src="https://github.com/user-attachments/assets/7ccac69f-8c2c-4691-847a-70a00de48ab9" />
 

@@ -1,6 +1,7 @@
 ---
 layout: default
 title: Hasiera
+
 ---
 
 <div class="hero-banner">

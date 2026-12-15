@@ -7,6 +7,7 @@
 * **Isolamenduaren Arrazoia:** Makina ahulak kanpoko mehatxuetara zabaldu gabe mantentzea eta barne laborategiko probak soilik baimentzea.
 
 ### 1.2. Zerbitzuak eta Integratutako Ahultasunak (Gutxienez 3)
+
 | # | Zerbitzua / Ataka | Ahultasun Mota (CWE / CVE) | Deskribapen Teknikoa |
 | :---: | :--- | :--- | :--- |
 | **1** | HTTP / Apache (80) | **SQL Injection (SQLi)** | Login formularioan parametroak garbitu gabe bidaltzen dira SQL kontsultara |
@@ -53,6 +54,7 @@ nikto -h http://192.168.1.80
   - `192.168.1.80`: 21 (FTP), 22 (SSH), 80 (HTTP)
 
 ### 2.3. 3. Fasea: Ahultasunen Analisia eta Larritasun Sailkapena (CVSS v3.1)
+
 | Makina | Aurkitutako Ahultasuna | Larritasuna | CVSS Puntuazioa | Eragina |
 | :--- | :--- | :---: | :---: | :--- |
 | `192.168.1.80` | RCE (Web Command Injection) | **KRITIKOA** | **9.8** | Urruneko erasotzaile batek komandoak exekutatu ditzake zerbitzarian |

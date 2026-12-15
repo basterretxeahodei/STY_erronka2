@@ -341,6 +341,7 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
   - Etendura-puntua ezarri dugu (`F9`), gidoia arazketa moduan exekutatu dugu (`F5`) eta pausoz pauso jarraitu dugu (`F10`).
   - Nahita egindako sintaxi-errorea eta exekuzio-errorea egiaztatu ditugu (azken hau `C:\Logs\crear_usuarios.log` log fitxategian ikusgai).
   - Gidoiak sinatu gabe daudenez, exekuzio-politika prozesurako soilik malgutu dugu (`ExecutionPolicy Bypass` prozesurako soilik).
+
 ---
 
 ## 5. Ondorioak

@@ -380,9 +380,3 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 
 ---
 
-## 7. Hobekuntzak eta egiteko lanak
-
-- `chkrootkit` eta `actualizar.sh` gidoien behin betiko ordutegia finkatzea (probetako `*/5` eta `*/2` maiztasunen ordez).
-- `Z:` unitatearen GPOa departamentu desberdinetako erabiltzaileekin probatzea.
-- Linuxetik Windowsera urruneko administrazio-proba egitea.
-- `pfSense-STY`-ren WANean IP estatikoa jartzea.

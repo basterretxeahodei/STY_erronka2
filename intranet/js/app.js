@@ -29,8 +29,8 @@ async function hacerLogin() {
         const res = await fetch('PHP/login.php', {
             method: 'POST',
             credentials: 'same-origin',
-            headers: {'Content-Type': 'application/json'},
-            body: JSON.stringify({usuario, password})
+            headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+            body: "param=" + encodeURIComponent(JSON.stringify({usuario, password}))
         });
         const texto = await res.text();
         let data;
@@ -65,7 +65,9 @@ async function cargarComentarios() {
     if (!sesionActiva) return;
     try {
         const res = await fetch('PHP/getALL/index.php?_=' + Date.now());
-        const datos = await res.json();
+        const response = await res.json();
+        if (response.msg == 'fail') return;
+        const datos = response.data;
         const jsonActual = JSON.stringify(datos);
         if (jsonActual === ultimoJsonComentarios) return;
         ultimoJsonComentarios = jsonActual;
@@ -90,8 +92,8 @@ async function insertarComentario() {
     if (!mensaje.trim()) return;
     await fetch('PHP/getALL/insert/index.php', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({mensaje})
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: "param=" + encodeURIComponent(JSON.stringify({mensaje}))
     });
     document.getElementById('nuevo-comentario').value = '';
     cargarComentarios();
@@ -100,8 +102,8 @@ async function insertarComentario() {
 async function borrarComentario(id) {
     await fetch('PHP/getALL/deleted/index.php', {
         method: 'POST',
-        headers: {'Content-Type': 'application/json'},
-        body: JSON.stringify({id})
+        headers: {'Content-Type': 'application/x-www-form-urlencoded'},
+        body: "param=" + encodeURIComponent(JSON.stringify({id}))
     });
     cargarComentarios();
 }
@@ -174,8 +176,9 @@ function cargarUsuarios() {
         .then(function (response) {
             var tabla = document.getElementById('tabla-usuarios');
             tabla.innerHTML = '';
-            for (var i = 0; i < response.length; i++) {
-                var u = response[i];
+            if (response.msg == 'fail') return;
+            for (var i = 0; i < response.data.length; i++) {
+                var u = response.data[i];
                 tabla.innerHTML += "<tr>" +
                     "<td>" + u.id + "</td>" +
                     "<td>" + u.usuario + "</td>" +

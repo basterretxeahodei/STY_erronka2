@@ -4,7 +4,11 @@
 
 Atal honetan STY enpresaren sareko zerbitzuak dokumentatzen ditugu: DHCP, DNS, web zerbitzariak eta fitxategien transferentzia. Zerbitzu bakoitzerako helburua, justifikazioa, konfigurazioa eta egiaztapena azaltzen ditugu, baita aurkitu ditugun mugak eta arazoak ere. Domeinua `sty.eus` da, eta makinak IsardVDI eta Proxmox plataformetan daude.
 
+<<<<<<< HEAD
 ### Ekipoen taula
+=======
+pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu eta bien artean bideratzen du. Erositako egoitza (`stybi.eus`, `192.168.40.0/24`) IPsec IKEv2 tunel baten bidez lotuta dago (ikus [05_SEA.md](05_SEA.md)). Administrazioa IsardVDI-ko VPN bidez egiten da (`10.2.0.0/16`). [SVG bertsioa](irudiak/sarea/sare_eskema.svg) (zoom egiteko).
+>>>>>>> 262a9060f5f43519f108228a64371c01f56a7a72
 
 | Ekipoa | IP helbidea | Sarea | Funtzioa |
 | :--- | :--- | :--- | :--- |

@@ -16,7 +16,7 @@ mv "$TMP_DIR/backup_descargado.sql.gz" "$TMP_DIR/$NOMBRE"
 # 2. Guardar el archivo .sql.gz como LONGBLOB en intranet_db (servidor sty)
 php -r '
 require "/var/www/html/webapp2/PHP/db.php";
-$conn->query("CREATE TABLE IF NOT EXISTS backups_wordpress (
+$pdo->exec("CREATE TABLE IF NOT EXISTS backups_wordpress (
     id INT AUTO_INCREMENT PRIMARY KEY,
     fecha DATETIME NOT NULL,
     archivo VARCHAR(150) NOT NULL,
@@ -28,15 +28,20 @@ $nombre = basename($ruta);
 $tamano = filesize($ruta);
 $fecha = date("Y-m-d H:i:s");
 $datos = file_get_contents($ruta);
-$chk = $conn->prepare("SELECT COUNT(*) FROM backups_wordpress WHERE archivo = ?");
-$chk->bind_param("s", $nombre);
-$chk->execute();
-if ($chk->get_result()->fetch_row()[0] > 0) { echo "Jadanik gordeta: $nombre (ez da bikoizten)\n"; exit(0); }
-$stmt = $conn->prepare("INSERT INTO backups_wordpress (fecha, archivo, tamano_bytes, dump_gz) VALUES (?, ?, ?, ?)");
-$null = null;
-$stmt->bind_param("ssib", $fecha, $nombre, $tamano, $null);
-$stmt->send_long_data(3, $datos);
-echo $stmt->execute() ? "OK: $nombre guardado en sty ($tamano bytes)\n" : "Error: " . $stmt->error . "\n";
+// kopia hau jada gordeta badago, ez bikoiztu
+$stmt = $pdo->prepare("SELECT COUNT(*) FROM backups_wordpress WHERE archivo = :archivo");
+$stmt->bindParam(":archivo", $nombre);
+$stmt->execute();
+if ($stmt->fetchColumn() > 0) { echo "Jadanik gordeta: $nombre (ez da bikoizten)\n"; exit(0); }
+// kopia gorde
+$sql = "INSERT INTO backups_wordpress (fecha, archivo, tamano_bytes, dump_gz) VALUES (:fecha, :archivo, :tamano, :datos)";
+$stmt = $pdo->prepare($sql);
+$stmt->bindParam(":fecha", $fecha);
+$stmt->bindParam(":archivo", $nombre);
+$stmt->bindParam(":tamano", $tamano, PDO::PARAM_INT);
+$stmt->bindParam(":datos", $datos, PDO::PARAM_LOB);
+$stmt->execute();
+echo "OK: $nombre guardado en sty ($tamano bytes)\n";
 ' "$TMP_DIR/$NOMBRE"
 
 rm -f "$TMP_DIR"/*
@@ -44,7 +49,7 @@ rm -f "$TMP_DIR"/*
 # 3. 7 egun baino zaharragoak diren kopiak ezabatu (DBKSA: sp_backup_zaharrak_garbitu)
 php -r '
 require "/var/www/html/webapp2/PHP/db.php";
-$conn->query("CALL sp_backup_zaharrak_garbitu(7, @n)");
-echo "Garbiketa: " . $conn->query("SELECT @n")->fetch_row()[0] . " kopia zahar ezabatuta\n";
+$pdo->exec("CALL sp_backup_zaharrak_garbitu(7, @n)");
+echo "Garbiketa: " . $pdo->query("SELECT @n")->fetchColumn() . " kopia zahar ezabatuta\n";
 '
 echo "$(date "+%F %T") traer_backup_wp amaituta"

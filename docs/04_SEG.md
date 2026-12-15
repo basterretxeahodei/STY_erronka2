@@ -20,7 +20,7 @@
 ### 1.2. PKI eta HTTPS Zerbitzua (CA Bidezkoa)
 *Rubrika Aurreratua (10):* Ziurtagiri-agintaritza (CA) erabiliz ziurtatutako zerbitzuak (ez autosignatu soilak).
 
-**STY-n ezarrita:** gure CA propioa, **"Servers To You Root CA"** (RSA 4096, 10 urte), `sty` zerbitzarian (`/root/sty-ca`, gako pribatua `600` baimenekin). Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh).
+**STY-n ezarrita:** WordPress-ek (`stydmz`, `192.168.20.1`) hasieran ziurtagiri autosinatua zuen, eta gero gure CA propioak, **"Servers To You Root CA"** (RSA 4096, 10 urte), sinatutako batera pasatu da. CA `sty` zerbitzarian dago (`192.168.10.153`, LAN; VPN: `10.2.46.157`), `/root/sty-ca` direktorioan, gako pribatua `600` baimenekin. `05_https_sty_es.png` irudiak igorlea eta `Verify return code: 0 (ok)` erakusten ditu. Webmin-ek ziurtagiri autosinatua darabil oraindik. Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh).
 
 ```bash
 # CA gakoa eta erroko ziurtagiria
@@ -45,14 +45,19 @@ openssl x509 -req -in certs/sty.es.csr -CA ca.crt -CAkey ca.key -CAcreateserial 
 | `ftp.sty.es` | FTPS (vsftpd), `styw` |
 
 * Gune guztietan: HTTP → HTTPS (301), TLS 1.2/1.3 bakarrik, HSTS eta segurtasun-goiburuak. Xehetasunak: [03_SZERI.md](03_SZERI.md).
-* CA zerbitzarien konfiantza-biltegian instalatuta dago (`update-ca-certificates`); bezeroetan `ca.crt` instalatu behar da.
+* CA zerbitzarien konfiantza-biltegian instalatuta dago (`update-ca-certificates`); bezeroetan `ca.crt` instalatu behar da. [FALTA: Windows bezeroetan `ca.crt` nola banatu den (eskuz edo GPO bidez)]
+* **Izenak:** ziurtagiriak `sty.es` domeinurako sortu ziren. [FALTA: `sty.eus` izenetarako (`stydmz.sty.eus`) ziurtagiri berririk sortu den]
 * **Ebidentziak:**
 
 ![CA propioa eta sinatutako ziurtagiriak](irudiak/szeri/03_ca_propioa.png)
 
 ![sty.es HTTPS, CA-k sinatua](irudiak/szeri/05_https_sty_es.png)
 
-> *(Gehitu hemen arakatzailean CA errokoa instalatu ondoren agertzen den krisket berdearen argazkia)*
+> **Oharra:** egiaztapen-irudiak `sty.es` domeinuaren garaikoak dira (ziurtagiriaren SAN: `sty.es`, `www.sty.es`, `192.168.20.1`). Zerbitzaria eta IPa (`stydmz`, `192.168.20.1`) berberak dira, baina ziurtagiriak ez du `stydmz.sty.eus` izena barne hartzen. [FALTA: `sty.eus` izenerako ziurtagiria sortu den eta hari dagokion proba]
+
+`Verify return code: 0 (ok)` emaitzak proba horrek CA-rekin konfiantza duela frogatzen du (`-CAfile`), baina ez Windows bezeroak edo nabigatzaileak CA instalatuta duenik. [FALTA: bezeroek CA-n nola konfiantza duten]
+
+[IRUDIA: Windows 11 bezeroko nabigatzailea WordPress-en, giltzarrapoa abisurik gabe eta igorlea "Servers To You Root CA"]
 
 ---
 

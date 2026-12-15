@@ -93,12 +93,12 @@ title: Hasiera
     <div>
       <div class="doc-card-header">
         <span class="doc-card-icon">💾</span>
-        <span class="doc-badge badge-purple">Birtualizazioa</span>
+        <span class="doc-badge badge-purple">Banatuak</span>
       </div>
-      <h3 class="doc-card-title">Sistema Birtualizatuak (SB)</h3>
+      <h3 class="doc-card-title">Sistema Banatuak (SB)</h3>
       <p class="doc-card-desc">Negozio-jarraikortasuna, goi-eskuragarritasuna eta birtualizazioa.</p>
     </div>
-    <span class="doc-card-link">Ikusi Sistema Birtualizatuak &rarr;</span>
+    <span class="doc-card-link">Ikusi Sistema Banatuak &rarr;</span>
   </a>
 
   <a href="{{ '/07_HW.html' | relative_url }}" class="doc-card">

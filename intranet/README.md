@@ -11,7 +11,7 @@ intranet/
 ├── css/estilo.css              Estilo guztiak (lehen index.html barruan, <style> etiketan)
 ├── js/app.js                   Logika guztia, fetch() natiboarekin (jQuery gabe)
 └── PHP/
-    ├── db.php                  MariaDB konexioa (sty, 192.168.10.153 → intranet_db)
+    ├── db.php                  MariaDB konexioa PDOrekin (sty, 192.168.10.153 → intranet_db)
     ├── login.php               Login / saio-egoera / logout (bcrypt + prepared statements)
     ├── sensores.php            Arduinoko datuak (Flask API, sty:5000)
     ├── recibir_backup.php      WordPress babeskopia jasotzeko amaiera-puntua (tokenarekin)

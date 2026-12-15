@@ -204,6 +204,14 @@ Intraneta **orri bakarreko aplikazio** bat da (`index.html` + `js/app.js`), eta 
 
 ![GLPI: https://glpi.sty.es](irudiak/wae/03_glpi_login.png)
 
+**PHP fitxategien egitura:** datu-basea erabiltzen duten fitxategi guztiek urrats berak dituzte, **PDO**rekin:
+
+1. `require 'db.php'`: konexioa (`$pdo`).
+2. `json_decode($_POST['param'])`: JavaScript-ek bidalitako datuak irakurri.
+3. `prepare()` + `bindParam()` + `execute()`: SQL kontsulta, injekziorik gabe.
+4. `echo json_encode([...])`: erantzuna JSON formatuan.
+5. `catch (\PDOException $e)`: errorea badago, `500` kodea eta mezu bat.
+
 ### 3.2. Login segurua
 
 * Pasahitzak **bcrypt** hash gisa gordetzen dira (`password_hash()` PHP-n, `$2y$...`), inoiz ez testu arruntean.
@@ -211,19 +219,20 @@ Intraneta **orri bakarreko aplikazio** bat da (`index.html` + `js/app.js`), eta 
 * Login zuzena denean, `$_SESSION['usuario']` eta `$_SESSION['rol']` gordetzen dira eta JavaScript-ek hasiera-orrira (`Inicio`) eramaten du.
 
 ```php
-$stmt = $conn->prepare("SELECT password_hash, rol FROM usuarios WHERE usuario = ?");
-$stmt->bind_param("s", $user);
+$sql = "SELECT usuario, password_hash, rol FROM usuarios WHERE usuario = :usuario";
+$stmt = $pdo->prepare($sql);
+$stmt->bindParam(':usuario', $usuario);
 $stmt->execute();
-$res = $stmt->get_result();
-if ($fila = $res->fetch_assoc()) {
-    if (password_verify($pass, $fila['password_hash'])) {
-        $_SESSION['usuario'] = $user;
-        $_SESSION['rol'] = $fila['rol'];
-        echo json_encode(["ok" => true, "usuario" => $user, "rol" => $fila['rol']]);
-        exit;
-    }
+$fila = $stmt->fetch();
+
+if ($fila && password_verify($password, $fila['password_hash'])) {
+    $_SESSION['usuario'] = $usuario;
+    $_SESSION['rol'] = $fila['rol'];
+    $returnValue = ['ok' => true, 'usuario' => $usuario, 'rol' => $fila['rol']];
+} else {
+    $returnValue = ['ok' => false, 'error' => "Credenciales incorrectas"];
 }
-echo json_encode(["ok" => false, "error" => "Credenciales incorrectas"]);
+echo json_encode($returnValue);
 ```
 
 ### 3.3. Login-erako sistema alternatiboak
@@ -307,11 +316,14 @@ sequenceDiagram
 * `PHP/getALL/insert/index.php`: saioa hasita egon behar da (bestela `401`). **Egilea saiotik hartzen da** (`$_SESSION['usuario']`), ez formulariotik, beraz ezin da beste baten izenean idatzi. Prepared statement erabiltzen da.
 
 ```php
-if (!isset($_SESSION['usuario'])) { http_response_code(401); exit; }
-$mensaje = trim($datos['mensaje'] ?? '');
-if ($mensaje !== '') {
-    $stmt = $conn->prepare("INSERT INTO comentarios (autor, mensaje) VALUES (?, ?)");
-    $stmt->bind_param("ss", $_SESSION['usuario'], $mensaje);
+$raw = $_POST['param'] ?? '';        // js-tik bidalitakoa
+$param = json_decode($raw);
+$mensaje = trim($param->mensaje ?? '');
+if ($mensaje != '') {
+    $sql = "INSERT INTO comentarios (autor, mensaje) VALUES (:autor, :mensaje)";
+    $stmt = $pdo->prepare($sql);
+    $stmt->bindParam(':autor', $_SESSION['usuario']);
+    $stmt->bindParam(':mensaje', $mensaje);
     $stmt->execute();
 }
 ```
@@ -327,10 +339,10 @@ if ($mensaje !== '') {
 **Ezarritako hobekuntza (RBAC + auditoria):**
 1. **Zerbitzarian** egiaztatzen da rola (ez bakarrik botoia ezkutatuz): `admin` ez bada, `403`.
    ```php
-   if (!isset($_SESSION['usuario']) || ($_SESSION['rol'] ?? '') !== 'admin') {
+   if (!isset($_SESSION['usuario']) || $_SESSION['rol'] != 'admin') {
        http_response_code(403);
-       echo json_encode(["ok" => false, "error" => "No autorizado"]);
-       exit;
+       echo json_encode(['msg' => "No autorizado"]);
+       exit();
    }
    ```
 2. **Erabiltzaileen atala** `admin`-entzat bakarrik dago (`nav-usuarios` ezkutatuta besteentzat, eta PHP-k ere egiaztatzen du).

@@ -9,9 +9,9 @@ echo
 echo "--- 2) Intranetaren konexioa (db.php) styw -> sty ---"
 php -r '
 require "db.php";
-$r = $conn->query("SELECT CURRENT_USER() AS kontua, USER() AS nondik, @@hostname AS zerbitzaria, DATABASE() AS db")->fetch_assoc();
+$r = $pdo->query("SELECT CURRENT_USER() AS kontua, USER() AS nondik, @@hostname AS zerbitzaria, DATABASE() AS db")->fetch();
 foreach ($r as $k => $v) printf("%-12s %s\n", $k, $v);
 echo "\n";
-$q = $conn->query("SELECT * FROM v_erabiltzaileak_publikoa");
-while ($f = $q->fetch_assoc()) echo implode(" | ", $f), "\n";
+$q = $pdo->query("SELECT * FROM v_erabiltzaileak_publikoa");
+while ($f = $q->fetch()) echo implode(" | ", $f), "\n";
 '

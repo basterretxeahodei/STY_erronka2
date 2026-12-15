@@ -18,7 +18,7 @@ title: Hasiera
     <span class="hero-tag">🎫 GLPI 12</span>
     <span class="hero-tag">📡 DNS (bind9)</span>
     <span class="hero-tag">🔐 CA propioa & HTTPS</span>
-    <span class="hero-tag">📂 FTPS</span>
+    <span class="hero-tag">📂 SFTP & FTPS</span>
     <span class="hero-tag">🔌 Arduino IoT</span>
     <span class="hero-tag">🍯 Cowrie honeypot</span>
     <span class="hero-tag">🌱 ESG & Jasangarritasuna</span>
@@ -60,7 +60,7 @@ title: Hasiera
         <span class="doc-badge badge-teal">Sareak</span>
       </div>
       <h3 class="doc-card-title">Sareko Zerbitzuak (SZERI)</h3>
-      <p class="doc-card-desc">DNS pribatua eta publikoa (bind9), CA propioa, Apache HTTPS gune seguruak eta FTPS (vsftpd).</p>
+      <p class="doc-card-desc">DHCP, DNS pribatua eta publikoa, CA propioa, HTTPS gune seguruak eta fitxategien transferentzia segurua (SFTP eta FTPS).</p>
     </div>
     <span class="doc-card-link">Ikusi Sareko Zerbitzuak &rarr;</span>
   </a>
@@ -149,10 +149,13 @@ Hona hemen azpiegituran integratuta dauden zerbitzari eta nodo nagusien laburpen
 
 | Zerbitzaria / Nodoa | IP Helbidea (LAN) | IP (VPN) | Sistema Eragilea | Eginkizun Nagusiak | Dokumentua |
 |:---|:---|:---|:---|:---|:---|
+| **DC** · Domeinu-kontrolatzailea | `192.168.10.1` | — | Windows Server | Active Directory (`sty.eus`), DNS, DHCP, DFS | [SEA]({{ '/05_SEA.html' | relative_url }}) · [SZERI]({{ '/03_SZERI.html' | relative_url }}) |
+| **pfSense** · Suebakia | `192.168.10.254` | — | pfSense 2.7.2 | Suebakia, bideratzailea, DHCP errelea, IPsec tunela | [SEG]({{ '/04_SEG.html' | relative_url }}) |
+| **stye** · Fitxategi-zerbitzaria | `192.168.10.40` | — | Ubuntu Server 26.04 | SFTP, SSH, Webmin | [SEA]({{ '/05_SEA.html' | relative_url }}) · [SZERI]({{ '/03_SZERI.html' | relative_url }}) |
 | **sty** · Datu-base zerbitzaria | `192.168.10.153` | `10.2.46.157` | Ubuntu Server 26.04 | MariaDB (`intranet_db`, `wordpress_db`), MongoDB, Flask APIa, CA propioa, DNS pribatua | [DBKSA]({{ '/01_DBKSA.html' | relative_url }}) · [SZERI]({{ '/03_SZERI.html' | relative_url }}) |
 | **styw** · Web zerbitzaria | `192.168.10.156` | `10.2.12.71` | Ubuntu Server 26.04 | Intraneta (`intranet.sty.es`), GLPI 12, FTPS | [WAE]({{ '/02_WAE_IAW.html' | relative_url }}) · [HW]({{ '/07_HW.html' | relative_url }}) |
 | **stydmz** · DMZ zerbitzaria | `192.168.20.1` | `10.2.251.32` | Ubuntu Server 26.04 | WordPress (`sty.es`), DNS publikoa | [WAE]({{ '/02_WAE_IAW.html' | relative_url }}) · [SZERI]({{ '/03_SZERI.html' | relative_url }}) |
-| **styh** · Honeypot-a | — | `10.2.14.162` | Linux | Cowrie SSH honeypot-a | [SEG]({{ '/04_SEG.html' | relative_url }}) |
+| **styh** · Honeypot-a (DMZ) | `192.168.20.44` | `10.2.14.162` | Linux | Cowrie SSH honeypot-a | [SEG]({{ '/04_SEG.html' | relative_url }}) |
 | **Arduino UNO** · Rack-monitorea | USB | — | — | Atea, tenperatura, ura eta sua; datuak MongoDBra | [HW]({{ '/07_HW.html' | relative_url }}) |
 
 > **Oharra:** DMZko zerbitzaria (`stydmz`) barne-saretik bereizita dago, eta datu-baseak barne-sarean bakarrik daude. Administrazioa VPN bidez egiten da.

@@ -11,9 +11,9 @@ Dokumentu honetan enpresako sarea eta zerbitzariak kudeatzeko **Sareko Sistema E
 | `WIN-U8JM5MM6O3I` (`WIN-U8JM5MM6O3I.sty.eus`) | Windows Server 2019 (Desktop Experience) | `192.168.10.1` | IsardVDI. `sty.eus` (`STY`) domeinuko DC, DNS, DHCP, DFS eta fitxategi-zerbitzaria |
 | `WIN11_ISARD` (`Win11_Isard.sty.eus`) | Windows 11 | `192.168.10.157` | IsardVDI. `sty.eus` domeinura batutako bezeroa, `Ekipoak` OUn |
 | `stye` (`stye.sty.eus`) | Ubuntu Server (`Ubuntu Linux 26.04.1`) | `192.168.10.40` | IsardVDI. Linux zerbitzaria (`cron`, SSH, Webmin) |
-| `pfSense` (`pfSense-STY`) | pfSense `2.7.2-RELEASE` | LAN: `192.168.10.254` | IsardVDI / Proxmox. Sare nagusiko suebakia eta IPsec IKEv2 tunela |
+| `pfSense` (nagusia) | pfSense `2.7.2-RELEASE` | LAN: `192.168.10.254` | [FALTA: IsardVDI edo Proxmox]. Sare nagusiko suebakia eta IPsec IKEv2 tunela |
 | `STY2` | Windows Server 2019 Standard | `192.168.40.1` | Proxmox (`102 STYserver`). `stybi.eus` (`STYBI`) bigarren basoko DCa |
-| `pfSense` (bigarren egoitza) | pfSense `2.7.2-RELEASE` | LAN: `192.168.40.254` | Proxmox. `192.168.40.0/24` sareko suebakia eta IPsec IKEv2 tunela |
+| `pfSense-STY` (bigarren egoitza) | pfSense `2.7.2-RELEASE` | LAN: `192.168.40.254` | Proxmox. `192.168.40.0/24` sareko suebakia eta IPsec IKEv2 tunela |
 
 ---
 
@@ -296,7 +296,7 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 * **Helburua:** `stye.sty.eus` (`192.168.10.40`) Ubuntu Server zerbitzaria web interfaze grafiko baten bidez kudeatzea.
 * **Justifikazioa:** Komando-lerroaz gain, sistema eragilearen egoera (CPU, memoria, diskoa), prozesuak, zerbitzuak, `cron` atazak eta log fitxategiak ikuspegi grafiko zentralizatu batetik ikusteko eta kudeatzeko aukeratu dugu.
 * **Prozedura:**
-  - `Webmin` (`2.680` bertsioa, `Authentic theme 26.80`) instalatu dugu `https://192.168.10.40:10000` atakan, ziurtagiri autosignatuarekin. (`[FALTA: Webmin instalatzeko komandoak eta konfigurazio fitxategiko sarbide-murrizketa]`).
+  - `Webmin` (`2.680` bertsioa, `Authentic theme 26.80`) instalatu dugu `https://192.168.10.40:10000` atakan, ziurtagiri autosinatuarekin. (`[FALTA: Webmin instalatzeko komandoak eta konfigurazio fitxategiko sarbide-murrizketa]`).
   - Sarbidea LAN sarera mugatu dugu.
   - Webmin panelean prozesuak, zerbitzuak, `cron` eta log fitxategiak kontsultatu ditugu.
 * **Irudiak:**
@@ -378,8 +378,8 @@ echo [%date% %time%] Fin backup >> C:\Logs\backup.log
 ## 6. Aurkitutako arazoak eta konponbideak
 
 1. **`pfSense-STY`ren WAN interfazea DHCP bidez aldatzea:**
-   - **Arazoa:** `pfSense-STY`ren WAN interfazeak DHCP bidez IP helbidea aldatu zuen (adib. `192.168.71.233`-tik `192.168.71.201`-era `36. irudian` ikusten den bezala), eta ondorioz IPsec IKEv2 tunela erori egin zen. Gaur egun tunela `"Connecting"` egoeran geratu da `pfSense-STY` eta `STY2` eskuragarri ez daudelako (`[FALTA: entrega-eguneko azken egoera]`).
-   - **Konponbidea:** IPsec konfigurazioko `Remote Gateway` parametroa IP berrira zuzendu genuen tunela berriro `Established` egoeran jartzeko (`10. irudia`).
+   - **Arazoa:** `pfSense-STY`ren WAN interfazeak DHCP bidez IP helbidea aldatu zuen (adib. `192.168.71.233`-tik `192.168.71.201`-era `36. irudian` ikusten den bezala), eta ondorioz IPsec IKEv2 tunela erori egin zen.
+   - **Konponbidea:** pfSense nagusiaren IPsec konfigurazioko `Remote Gateway` parametroa IP berrira (`192.168.71.204`) zuzendu dugu, eta tunela berriro `Established` egoerara itzuli da (`10. irudia`). Behin betiko konponbidea (`pfSense-STY`-ren WANean IP estatikoa) egiteke dago.
 2. **`usuario2.txt` fitxategia `STY\jokin` jabearekin sortzea (SMB saioa):**
    - **Arazoa:** Konfiantza-erlazioaren proban `net use /user:stybi\usuario2` erabilita (`16. irudia`), sortutako `usuario2.txt` fitxategia `STY\jokin` jabearekin geratu zen, bezeroak `S:` unitatean aurretik irekita zuen SMB saioa berrerabili zuelako.
    - **Konponbidea:** `runas /user:stybi\usuario2 powershell` komandoarekin saio bereizia ireki dugu, `\\sty.eus\sty\compartido\usuario2ok.txt` fitxategia sortuz eta `Get-Acl` bidez jabea `STYBI\usuario2` dela egiaztatuz.

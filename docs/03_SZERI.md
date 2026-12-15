@@ -4,11 +4,9 @@
 
 Atal honetan STY enpresaren sareko zerbitzuak dokumentatzen ditugu: DHCP, DNS, web zerbitzariak eta fitxategien transferentzia. Zerbitzu bakoitzerako helburua, justifikazioa, konfigurazioa eta egiaztapena azaltzen ditugu, baita aurkitu ditugun mugak eta arazoak ere. Domeinua `sty.eus` da, eta makinak IsardVDI eta Proxmox plataformetan daude.
 
-<<<<<<< HEAD
-### Ekipoen taula
-=======
 pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu eta bien artean bideratzen du. Erositako egoitza (`stybi.eus`, `192.168.40.0/24`) IPsec IKEv2 tunel baten bidez lotuta dago (ikus [05_SEA.md](05_SEA.md)). Administrazioa IsardVDI-ko VPN bidez egiten da (`10.2.0.0/16`). [SVG bertsioa](irudiak/sarea/sare_eskema.svg) (zoom egiteko).
->>>>>>> 262a9060f5f43519f108228a64371c01f56a7a72
+
+### Ekipoen taula
 
 | Ekipoa | IP helbidea | Sarea | Funtzioa |
 | :--- | :--- | :--- | :--- |
@@ -21,7 +19,7 @@ pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu e
 | `stydmz` | `192.168.20.1` | DMZ | WordPress HTTPS bidez |
 | `styh` | `192.168.20.44` | DMZ | Honeypot-a |
 | Windows 11 (probak) | `192.168.20.101` | DMZ | DMZko proba-bezeroa |
-| pfSense (erositako egoitza) | WAN `192.168.71.204` (DHCP) | `192.168.40.0/24` | Egoitzaren suebakia, IPsec tunela |
+| `pfSense-STY` (erositako egoitza, 2.7.2) | LAN `192.168.40.254` · WAN `192.168.71.204` (DHCP) | `192.168.40.0/24` | Egoitzaren suebakia, IPsec tunela |
 | `STY2` (DC, `stybi.eus`) | `192.168.40.1` | Erositako egoitza | Egoitzaren domeinu-kontrolatzailea |
 
 ---
@@ -38,7 +36,7 @@ Sarea hiru eremutan banatzea: barne-sarea (LAN), DMZ eta erositako egoitzaren sa
 | :--- | :--- | :--- | :--- |
 | LAN | `192.168.10.0/24` | `192.168.10.254` | DC, `stye`, `styw`, Windows 11 bezeroa |
 | DMZ | `192.168.20.0/24` | `192.168.20.254` | `stydmz`, `styh`, Windows 11 proba-bezeroa |
-| Erositako egoitza | `192.168.40.0/24` | [FALTA: egoitzako pfSense-ren LAN IPa] | `STY2` (`192.168.40.1`) |
+| Erositako egoitza | `192.168.40.0/24` | `192.168.40.254` | `STY2` (`192.168.40.1`) |
 | WAN (pfSense nagusia) | `192.168.71.224` (DHCP) | [FALTA] | Kanpoko konexioa |
 
 ### Justifikazioa
@@ -171,7 +169,7 @@ Emaitzak `sftp.sty.eus` → CNAME `stye.sty.eus` → `192.168.10.40` itzultzen d
 
 ![DCko ipconfig /all: WIN-U8JM5MM6O3I, 192.168.10.1, atebidea 192.168.10.254, DNS 192.168.10.1](irudiak/sea/23_dc_ipconfig.png)
 
-![Baldintzapeko birbidaltzailea sty.eus domeinurako, 192.168.10.1 zerbitzari nagusiarekin](irudiak/sea/30_dns_reenviador_condicional.png)
+![STY2 zerbitzarian sty.eus domeinurako baldintzapeko birbidaltzailea, 192.168.10.1 zerbitzari nagusiarekin](irudiak/sea/30_dns_reenviador_condicional.png)
 
 [IRUDIA: DNS kontsola, eremu zuzenekin eta alderantzizkoarekin]
 [IRUDIA: `sty.eus` eremuko erregistroak]
@@ -385,13 +383,13 @@ sudo ufw status verbose
 - SFTP zerbitzariak taldeka bereizten ditu erabiltzaileak, chroot bidez, eta probek baieztatu dute talde batek ezin dituela bestearen fitxategiak ikusi.
 - Zerbitzu publikoa (WordPress) DMZn dago, eta pfSense-k LANetik isolatzen du. Intraneta LANean dago, bere datu-basearen ondoan.
 - HTTPS zerbitzuek gure CA propioak sinatutako ziurtagiriak erabiltzen dituzte.
-- Zabalik gelditu dira: DMZrako eremu alderantzizkoa, `Wordpress` eta `www` erregistroen zuzenketa, intranetarako DNS erregistroa, `styw` zerbitzariaren IPa finkatzea, `sty.eus` izenetarako ziurtagiriak, DNS publikoa, pfSense-ren WANean IP estatikoa eta SFTP zerbitzaria DMZra eramatea.
+- Zabalik gelditu dira: DMZrako eremu alderantzizkoa, `Wordpress` eta `www` erregistroen zuzenketa, intranetarako DNS erregistroa, `styw` zerbitzariaren IPa finkatzea, `sty.eus` izenetarako ziurtagiriak, DNS publikoa, `pfSense-STY`-ren WANean IP estatikoa eta SFTP zerbitzaria DMZra eramatea.
 
 ## Aurkitutako arazoak eta konponbideak
 
 | Arazoa | Konponbidea |
 | :--- | :--- |
-| pfSense-en WANek DHCP bidez jasotzen dute IPa. Erositako egoitzako pfSense-ren IPa aldatu zenean, IPsec tunela erori egin zen | pfSense nagusiaren *Remote Gateway* `192.168.71.204`-ra aldatu dugu, eta tunela berriro *Established* egoerara itzuli da. Behin betiko konponbidea (pfSense-STY-ren WANean IP estatikoa) egiteke dago |
+| pfSense-en WANek DHCP bidez jasotzen dute IPa. Erositako egoitzako pfSense-ren (`pfSense-STY`) IPa aldatu zenean, IPsec tunela erori egin zen | pfSense nagusiaren *Remote Gateway* `192.168.71.204`-ra aldatu dugu, eta tunela berriro *Established* egoerara itzuli da. Behin betiko konponbidea (pfSense-STY-ren WANean IP estatikoa) egiteke dago |
 | `sftp` → `192.168.10.15` DNS erregistro zaharrak ez zuen erantzuten | Erregistroa ezabatu, eta `sftp` CNAME erregistroa sortu dugu `stye.sty.eus`-era |
 | DMZko DHCP esleipenak zaharkituta zeuden zerbitzarian | Benetako IPak pfSense-ren ARP taulatik hartu ditugu |
 | DHCP errelea pfSense-ren interfazeak aldatu ondoren gelditu zen | Errelearen zerbitzua eta makina birtualaren sarea berrikusi ditugu |

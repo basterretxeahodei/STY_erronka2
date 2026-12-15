@@ -4,7 +4,7 @@
 
 ### Enpresaren sare-eskema
 
-pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu eta bien artean bideratzen du. Administrazioa IsardVDI-ko VPN bidez egiten da (`10.2.0.0/16`). [SVG bertsioa](irudiak/sarea/sare_eskema.svg) (zoom egiteko).
+pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu eta bien artean bideratzen du. Erositako egoitza (`stybi.eus`, `192.168.40.0/24`) IPsec IKEv2 tunel baten bidez lotuta dago (ikus [05_SEA.md](05_SEA.md)). Administrazioa IsardVDI-ko VPN bidez egiten da (`10.2.0.0/16`). [SVG bertsioa](irudiak/sarea/sare_eskema.svg) (zoom egiteko).
 
 ![Servers To You: sare-eskema eguneratua](irudiak/sarea/sare_eskema.png)
 

@@ -15,8 +15,6 @@
 
 ## 1. WordPress-en segurtasun kopiak eta leheneratzea (WAE IE2)
 
-*Rubrika aurreratua (10):* Kopia bat egin da. Kopia nola egiten den eta nola berreskuratzen den azaldu da, **bi sistema ezberdin** erabiliz.
-
 ### 1.1. Kopien arkitektura
 
 WordPress DMZn dago (`stydmz`), Internetetik erasoa jaso dezakeen zerbitzari batean. Horregatik kopiak **bi lekutan** gordetzen dira:
@@ -134,8 +132,6 @@ gunzip -c wp.sql.gz | sudo mysql wordpress_db
 ---
 
 ## 2. GitHub bidezko planifikazioa eta talde-garapena (WAE IE4)
-
-*Rubrika aurreratua (10):* GitHub Projects erabili da plangintzarako, eguneroko jarraipena egin da, taldeko kide guztiek parte hartu dute repositoriotik, garapenean branch ezberdinak sartu dira eta ebidentziak ageri dira.
 
 ### 2.1. GitHub Projects: `Planifikazioa`
 
@@ -361,7 +357,7 @@ if ($mensaje != '') {
 
 ## Laburpena
 
-| Rubrikako puntua | Egindakoa |
+| Atala | Egindakoa |
 | :--- | :--- |
 | WAE IE2 - Kopiak | Kopia automatikoa (DB + fitxategiak), LANera eramana; **bi leheneratze-sistema probatuta** |
 | WAE IE4 - GitHub | GitHub Projects (`Planifikazioa`), modulu bakoitzeko adarrak eta `merge --no-ff` |

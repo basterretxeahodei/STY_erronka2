@@ -1,8 +1,6 @@
 # HACK - Hacking Etikoa eta Segurtasun Auditoria
 
 ## 1. Taldeak Prestatutako Makina Ahula (Vulnerable Target)
-*Rubrika Aurreratua (10):* Taldeak berak prestatutako makina bat txertatu da sarean. Sare-konfigurazio isolatua du (ez dauka Interneterako irteerarik, baina barne LANetik irisgarria da), eta parametro guztiak (sare-konexioa, zerbitzuak eta gutxienez 3 ahultasun) xehetasunez dokumentatu dira.
-
 ### 1.1. Sare Konfigurazioa eta Isolamendua
 * **IP Helbidea:** `192.168.1.80/24`
 * **Atebidea (Gateway):** Kanpora irteerarik gabe (Gateway gabe edo Firewall bidez WAN atzipena blokeatuta).
@@ -22,8 +20,6 @@
 ---
 
 ## 2. Kutxa Zuriko (White Box) Ahultasun Auditoria
-*Rubrika Aurreratua (10):* 3 faseak zehatz deskribatu eta LANeko makina eta zerbitzari guztiei (makina ahula barne) auditoria osoa aplikatu.
-
 ```mermaid
 flowchart LR
     F1["1. Fasea: Helburuak eta Mugak Zehaztu"] --> F2["2. Fasea: Informazio Bilketa eta Eskaneatzea"]
@@ -67,8 +63,6 @@ nikto -h http://192.168.1.80
 ---
 
 ## 3. Pentesting: Ustiapena, Post-Ustiapena eta Defentsak
-*Rubrika Aurreratua (10):* Ustiapenaren (Exploitation) eta post-ustiapenaren (Post-exploitation) kontzeptuak argi azalduta, makinaren kontra gutxienez 3 proba egin (eta bat arrakastatsua) ebidentziekin, eta defentsa-neurri sendoak proposatuta.
-
 ### 3.1. Kontzeptuak: Ustiapena eta Post-Ustiapena
 * **Ustiapena (Exploitation):** Sisteman identifikatutako segurtasun-zuloa (ahultasuna) baliatuz baimendu gabeko sarbidea edo kontrola lortzeko fasea.
 * **Post-Ustiapena (Post-Exploitation):** Sisteman sartu ondoren egindako jarduerak: baimenak handitzea (Privilege Escalation), sarean zehar mugitzea (Lateral Movement), informazio sentikorra biltzea (Data Exfiltration) eta iraunkortasuna lortzea (Persistence).

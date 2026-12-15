@@ -208,7 +208,12 @@ Bi web zerbitzu HTTPS bidez eskaintzea: WordPress webgune publikoa DMZn, eta lan
 - **Izenak:** ziurtagiriak `sty.es` domeinurako sortu ziren. [FALTA: `sty.eus` izenetarako (`stydmz.sty.eus`) ziurtagiri berririk sortu den]
 - **Webmin** (`stye`, `10000` ataka) ziurtagiri autosinatuarekin dago oraindik.
 
-**Jitsi:** [FALTA] (ikus 7. atala).
+**Jitsi:** 
+<img width="761" height="216" alt="imagen" src="https://github.com/user-attachments/assets/d7d4b62e-b206-4ce2-a059-7241cf3f38e0" />
+<img width="762" height="190" alt="imagen" src="https://github.com/user-attachments/assets/7ccac69f-8c2c-4691-847a-70a00de48ab9" />
+
+
+.
 
 ### Arriskua: `styw` zerbitzariaren IPa
 

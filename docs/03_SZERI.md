@@ -26,6 +26,10 @@ pfSense-k LANa (`192.168.10.0/24`) eta DMZa (`192.168.20.0/24`) bereizten ditu e
 
 ## 1. Sarearen diseinua eta helbideratzea
 
+### Enpresaren sare-eskema
+
+![Servers To You: sare-eskema eguneratua](irudiak/sarea/sare_eskema.png)
+
 ### Helburua
 
 Sarea hiru eremutan banatzea: barne-sarea (LAN), DMZ eta erositako egoitzaren sarea, zerbitzu bakoitza bere arrisku-mailari dagokion sarean kokatuta.

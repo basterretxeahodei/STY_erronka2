@@ -1,15 +1,39 @@
 <?php
+/**
+ * Erabiltzaile guztiak itzultzen ditu script honek (pasahitzik gabe)
+ */
 session_start();
-require '../db.php';
+
+// saioa hasi gabe badago: 401 errorea
 if (!isset($_SESSION['usuario'])) {
     http_response_code(401);
-    echo json_encode([]);
-    exit;
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['msg' => "fail", 'message' => "No autorizado"]);
+    exit();
 }
-$res = $conn->query("SELECT id, usuario FROM usuarios ORDER BY id ASC");
-$datos = [];
-while ($fila = $res->fetch_assoc()) {
-    $datos[] = $fila;
+
+try {
+    // konexioa ezarri ($pdo)
+    require '../db.php';
+    // idatzi select-a eta exekutatu
+    $sql = "SELECT id, usuario FROM usuarios ORDER BY id ASC";
+    $stmt = $pdo->prepare($sql);
+    $stmt->execute();
+    // emaitza array baten sartu
+    $usuarios = $stmt->fetchAll();
+
+    // HTTP goiburua idatzi JSON formatuan emateko erantzuna
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode(['msg' => "success", 'data' => $usuarios]);
+
+} catch (\PDOException $e) {
+    // konexioan edo kontsultan errorea egon bada
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
+    echo json_encode([
+        'msg' => "fail",
+        'message' => 'Database error',
+    ]);
+    exit();
 }
-echo json_encode($datos);
 ?>

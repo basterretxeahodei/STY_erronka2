@@ -398,7 +398,7 @@ FOR EACH ROW
 
 ## Laburpena
 
-| Rubrikako puntua | Eskakizuna | Egindakoa |
+| Atala | Eskakizuna | Egindakoa |
 | :--- | :--- | :--- |
 | RA3 - Ikuspegiak | Gutxieneko kopurua, dokumentatuta | 3 ikuspegi (`v_erabiltzaileak_publikoa`, `v_iruzkinak_laburpena`, `v_backup_zerrenda`) |
 | RA3 - Erabiltzaileak eta taldeak | Erabiltzaileak, rolak, pribilegio zehatzak | 3 rol + 3 erabiltzaile, host-ez mugatuta, pribilegio minimoa |

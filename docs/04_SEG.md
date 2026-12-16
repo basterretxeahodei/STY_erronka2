@@ -20,8 +20,6 @@ Dokumentu honetan STY enpresaren segurtasun-neurriak jasotzen ditugu: kontingent
 ## 1. Kontingentzia Plana eta Azpiegitura Kriptografikoa (RA1)
 
 ### 1.1. Kontingentzia Plana (INCIBE & PILAR tresnak)
-*Rubrika Aurreratua (10):* Plan osoa eta profesionala. Enpresaren deskribapena, aktiboen azterketa eta arriskuen tratamendua PILAR erabiliz.
-
 * **Enpresaren deskribapena:** Servers To You (STY) enpresak bezeroentzako zerbitzari-azpiegitura kudeatzen du. Egoitza nagusiak (`sty.eus`) LAN sarea (`192.168.10.0/24`) eta DMZ bat (`192.168.20.0/24`) ditu; erositako egoitza (`stybi.eus`, `192.168.40.0/24`) IPsec tunel baten bidez lotuta dago. Makina guztiak birtualak dira, IsardVDI eta Proxmox plataformetan.
 * **Aktiboen inbentarioa:**
 
@@ -43,8 +41,6 @@ Dokumentu honetan STY enpresaren segurtasun-neurriak jasotzen ditugu: kontingent
 ---
 
 ### 1.2. PKI eta HTTPS Zerbitzua (CA Bidezkoa)
-*Rubrika Aurreratua (10):* Ziurtagiri-agintaritza (CA) erabiliz ziurtatutako zerbitzuak (ez autosignatu soilak).
-
 **STY-n ezarrita:** WordPress-ek (`stydmz`, `192.168.20.1`) hasieran ziurtagiri autosinatua zuen, eta gero gure CA propioak, **"Servers To You Root CA"** (RSA 4096, 10 urte), sinatutako batera pasatu da. CA `sty` zerbitzarian dago (`192.168.10.153`, LAN; VPN: `10.2.46.157`), `/root/sty-ca` direktorioan, gako pribatua `600` baimenekin. `05_https_sty_es.png` irudiak igorlea eta `Verify return code: 0 (ok)` erakusten ditu. Webmin-ek ziurtagiri autosinatua darabil oraindik. Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh).
 
 ```bash
@@ -87,8 +83,6 @@ openssl x509 -req -in certs/sty.es.csr -CA ca.crt -CAkey ca.key -CAcreateserial 
 ## 2. Segurtasun Aktiboa: Honeypot eta IDS (RA2)
 
 ### 2.1. Honeypot Sistemaren Ezarpena (Cowrie)
-*Rubrika Aurreratua (10):* Software egokia aukeratu, sarean modu estrategikoan kokatu (erasotzaileak engainatzeko eta monitorizatzeko), eta erasoen detekzioa frogatu.
-
 * **Aukeratutako softwarea: Cowrie** (SSH/Telnet honeypot-a, interakzio ertainekoa).
 * **Justifikazioa:**
   - Gure zerbitzariak SSH bidez administratzen dira, eta Interneten eraso ohikoena SSH-ko indar gordinekoa da (pasahitzak asmatzen saiatzea). Cowriek SSH zerbitzari erreal bat **simulatzen** du.
@@ -126,8 +120,6 @@ whoami ; uname -a ; cat /etc/passwd ; wget http://ejemplo.com/malware.sh
 ---
 
 ### 2.2. IDS Ezarpena (Suricata / Snort)
-*Rubrika Aurreratua (10):* Detekzio sistema (NIDS) aukeratu, sareko trafiko guztia aztertzeko kokapen egokian jarri (promiscuous mode / port mirroring) eta justifikatu.
-
 * **Plangintza:** IDSa pfSense nagusian ezartzea aurreikusten dugu (Suricata paketea), LAN eta DMZ interfazeetan. Puntu horretatik bi sare-segmentuen arteko trafikoa eta Internetetik datorrena ikusten dira, eta ez da port mirroring-ik behar.
 * **Lehen arauak:** ICMP eskaneatzeak eta SQL injekzio saiakerak `stydmz` (`192.168.20.1`) zerbitzariaren aurka detektatzea:
 ```text
@@ -139,8 +131,6 @@ alert tcp any any -> 192.168.20.1 443 (msg:"SQL Injection saiakera WordPress-en"
 ---
 
 ## 3. Urruneko Sarbide Segurua - VPN (RA3)
-*Rubrika Aurreratua (10):* VPN diseinua (WireGuard / OpenVPN), tunelatze segurua, zifratze sendoa eta bezeroen konexio froga arrakastatsuak.
-
 ### 3.1. Egoitzen arteko VPNa (IPsec IKEv2)
 
 * **Helburua:** egoitza nagusia (`192.168.10.0/24`) eta erositako egoitza (`192.168.40.0/24`) modu seguruan lotzea.
@@ -161,8 +151,6 @@ Urruneko langileentzat pfSense nagusian OpenVPN zerbitzaria ezartzea aurreikuste
 ---
 
 ## 4. Perimetroko Suebakia - Firewall (RA4)
-*Rubrika Aurreratua (10):* Sarrera eta irteerako trafikoaren kontrol zorrotza. IP eta ataka guztiak zehaztuta, arauen %100 zuzenak eta justifikatuak.
-
 ### 4.1. Suebakiak eta trafiko-politika
 
 | Suebakia | Non | Konfigurazioa |
@@ -192,8 +180,6 @@ sudo ufw enable
 ---
 
 ## 5. Datu Pertsonalen Babesa - DBLO / LOPD Plana (RA7)
-*Rubrika Aurreratua (10):* Plan osoa eta sakona: aplikatu beharreko legedia (DBLO-GDD, RGPD), datu-motak, segurtasun mailak, datuen eta ekipoen kokapen fisikoa, eta Datuak Babesteko Euskal Agentziarentzako (DBEA) informazio espezifikoa.
-
 ### 5.1. Aplikatzen den legedia
 - **EB 2016/679 Erregelamendua (RGPD):** datuen tratamendurako printzipio nagusiak.
 - **3/2018 Lege Organikoa (DBLO-GDD):** Espainiako datuen babesa eta eskubide digitalen bermea.

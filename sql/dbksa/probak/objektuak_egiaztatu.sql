@@ -1,4 +1,0 @@
-USE intranet_db;
-SELECT TABLE_NAME AS ikuspegia FROM information_schema.VIEWS WHERE TABLE_SCHEMA='intranet_db';
-SELECT ROUTINE_TYPE AS mota, ROUTINE_NAME AS izena FROM information_schema.ROUTINES WHERE ROUTINE_SCHEMA='intranet_db' ORDER BY 1,2;
-SELECT TRIGGER_NAME AS triggerra, ACTION_TIMING AS noiz, EVENT_MANIPULATION AS gertaera, EVENT_OBJECT_TABLE AS taula FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA='intranet_db';

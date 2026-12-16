@@ -23,7 +23,6 @@ intranet/
 
 1. Karpeta zerbitzarira kopiatu: `/var/www/html/webapp2` (Apache vhost-a: `intranet.sty.es`, ikus [03_SZERI.md](../docs/03_SZERI.md)).
 2. **`PHP/db.php`**: `__DB_PASAHITZA__` datu-basearen benetako pasahitzarekin ordezkatu.
-3. **`PHP/recibir_backup.php`**: `__BACKUP_TOKEN__` babeskopien token-arekin ordezkatu (`scripts/wae/traer_backup_wp.sh`-ek erabiltzen duen bera).
-4. Datu-basea: [`sql/dbksa/`](../sql/dbksa/).
+3. **`PHP/recibir_backup.php`**: `__BACKUP_TOKEN__` babeskopien token-arekin ordezkatu (`traer_backup_wp.sh`-ek erabiltzen duen bera).
 
 > **Segurtasuna:** errepositorio honetan ez dago pasahitzik ez tokenik. Benetako balioak zerbitzarian bakarrik daude. `.bak` fitxategiak ez dira kopiatu.

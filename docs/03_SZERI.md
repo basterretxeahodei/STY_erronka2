@@ -35,7 +35,6 @@ Bi domeinu erabiltzen ditugu: `sty.eus` (Windows, Active Directory) eta `sty.es`
 | **Web pribatuak** (intranet, GLPI) | `styw` | `192.168.10.156` | `10.2.12.71` | LAN: langileek (eta VPN bidez) |
 | **FTPS** (vsftpd) | `styw` | `192.168.10.156` | `10.2.12.71` | LAN: barne-fitxategiak, ez dira DMZn jartzen |
 
-Konfigurazio-script guztiak: [`scripts/szeri/`](../scripts/szeri/). Frogak: [`scripts/szeri/probak/`](../scripts/szeri/probak/).
 
 ---
 
@@ -203,7 +202,7 @@ flowchart LR
 
 ### 3.2. DNS pribatua (`sty`)
 
-Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh)
+Script osoa: `01_sty_ca_dns.sh`
 
 **`/etc/bind/named.conf.local`:**
 ```text
@@ -277,11 +276,11 @@ www      IN  CNAME  @
 * **`allow-transfer { none; }`:** inork ezin du zona osoa deskargatu (AXFR).
 * **TXT `v=spf1 -all`:** domeinu honek ez du posta bidaltzen; inork ezin du `@sty.es`-en izenean posta faltsurik bidali (spoofing).
 
-**Egiaztapena** (`named-checkconf`, `named-checkzone`) — [`probak/erakutsi_dns.sh`](../scripts/szeri/probak/erakutsi_dns.sh):
+**Egiaztapena** (`named-checkconf`, `named-checkzone`) — `probak/erakutsi_dns.sh`:
 
 ![DNS pribatuaren konfigurazioa eta egiaztapena](irudiak/szeri/01_dns_pribatua_konf.png)
 
-**Froga LANetik** (`styw` makinatik `dig`) — [`probak/dns_froga_lan.sh`](../scripts/szeri/probak/dns_froga_lan.sh): zona zuzena, CNAMEak, TXT, NS eta alderantzizkoa:
+**Froga LANetik** (`styw` makinatik `dig`) — `probak/dns_froga_lan.sh`: zona zuzena, CNAMEak, TXT, NS eta alderantzizkoa:
 
 ![DNS pribatua: zuzena eta alderantzizkoa](irudiak/szeri/02_dns_pribatua_dig.png)
 
@@ -296,7 +295,7 @@ $ dig @10.2.46.157 sty.es +short
 
 ### 3.3. DNS publikoa (`stydmz`)
 
-Script osoa: [`scripts/szeri/02_stydmz_https_dns.sh`](../scripts/szeri/02_stydmz_https_dns.sh)
+Script osoa: `02_stydmz_https_dns.sh`
 
 ```text
 // named.conf.options
@@ -323,7 +322,7 @@ www   IN  CNAME  @
 glpi  IN  A      10.2.12.71               ; bezeroentzako GLPI (VPN bidez)
 ```
 
-**Froga** — [`probak/dns_froga_publikoa.sh`](../scripts/szeri/probak/dns_froga_publikoa.sh): zona zuzena, TXT, alderantzizkoa, eta LANarentzako errekurtsioa (Interneteko izen bat ebazten du):
+**Froga** — `probak/dns_froga_publikoa.sh`: zona zuzena, TXT, alderantzizkoa, eta LANarentzako errekurtsioa (Interneteko izen bat ebazten du):
 
 ![DNS publikoa: zuzena, alderantzizkoa eta errekurtsioa](irudiak/szeri/04_dns_publikoa_dig.png)
 
@@ -411,7 +410,7 @@ openssl x509 -req -in certs/sty.es.csr -CA ca.crt -CAkey ca.key -CAcreateserial 
 * `ca.crt` zerbitzarien konfiantza-biltegian instalatuta dago (`/usr/local/share/ca-certificates/` + `update-ca-certificates`), beraz `curl`-ek, PHP-k eta `apt`-ek `-k` gabe egiaztatzen dituzte guneak.
 * **Bezeroetan:** `ca.crt` instalatu behar da *Entitate ziurtagiri-emaile erro fidagarriak* biltegian. Domeinuko Windows ekipoetan GPO bidez banatu daiteke; macOS-en: Keychain Access → System → `ca.crt` → *Always Trust*.
 
-Egiaztapena — [`probak/erakutsi_ca.sh`](../scripts/szeri/probak/erakutsi_ca.sh): CA-ren ezaugarriak (`CA:TRUE`, `Certificate Sign`), fitxategiak (gakoak `600`) eta hiru ziurtagiriak CA-ren kontra egiaztatuta (`OK`). Irudia goiko *Egiaztapena* atalean dago.
+Egiaztapena — `probak/erakutsi_ca.sh`: CA-ren ezaugarriak (`CA:TRUE`, `Certificate Sign`), fitxategiak (gakoak `600`) eta hiru ziurtagiriak CA-ren kontra egiaztatuta (`OK`). Irudia goiko *Egiaztapena* atalean dago.
 
 ### 4.2. Virtual Host-ak
 
@@ -504,9 +503,9 @@ Header always set Strict-Transport-Security "max-age=31536000" "expr=%{HTTPS} ==
 | `Options -Indexes` | Fitxategirik gabeko karpetetan ez da edukien zerrenda erakusten |
 | Log bereiziak gune bakoitzeko | Arazoak eta erasoak gunez gune aztertzeko |
 
-**Froga** — [`probak/https_froga_sty_es.sh`](../scripts/szeri/probak/https_froga_sty_es.sh): HTTP-k `301` itzultzen du, HTTPS-k `200` goiburu guztiekin, eta `openssl s_client`-ek ziurtagiria **Servers To You Root CA**-k sinatua dela eta zuzena dela dio (`Verify return code: 0 (ok)`), `-k` gabe. Irudia goiko *Egiaztapena* atalean dago.
+**Froga** — `probak/https_froga_sty_es.sh`: HTTP-k `301` itzultzen du, HTTPS-k `200` goiburu guztiekin, eta `openssl s_client`-ek ziurtagiria **Servers To You Root CA**-k sinatua dela eta zuzena dela dio (`Verify return code: 0 (ok)`), `-k` gabe. Irudia goiko *Egiaztapena* atalean dago.
 
-**Froga barne-guneetan** — [`probak/https_froga_intranet.sh`](../scripts/szeri/probak/https_froga_intranet.sh): `intranet.sty.es` eta `glpi.sty.es` biek birbideratzen dute HTTPSra, goiburu berak dituzte, eta ziurtagiri bakarrak (SAN bidez) bi izenak eta bi IPak estaltzen ditu:
+**Froga barne-guneetan** — `probak/https_froga_intranet.sh`: `intranet.sty.es` eta `glpi.sty.es` biek birbideratzen dute HTTPSra, goiburu berak dituzte, eta ziurtagiri bakarrak (SAN bidez) bi izenak eta bi IPak estaltzen ditu:
 
 ![intranet eta GLPI: HTTPS eta CA](irudiak/szeri/06_https_intranet_glpi.png)
 
@@ -592,7 +591,7 @@ Irudi honetan `stye` erabiltzaileak `pruebasftp.txt` fitxategia igo du bi aldiz:
 
 ### 5.1. FTP segurua: FTPS (`styw`, vsftpd)
 
-Script osoa: [`scripts/szeri/03_styw_https_ftp.sh`](../scripts/szeri/03_styw_https_ftp.sh) — zerbitzaria `styw`-n dago (`ftp.sty.es`), LANean: barne-fitxategiak ez dira DMZn jartzen.
+Script osoa: `03_styw_https_ftp.sh` — zerbitzaria `styw`-n dago (`ftp.sty.es`), LANean: barne-fitxategiak ez dira DMZn jartzen.
 
 #### Zergatik FTPS eta ez FTP arrunta
 
@@ -655,7 +654,7 @@ pasv_max_port=40100
 
 #### Frogak
 
-[`probak/ftps_froga.sh`](../scripts/szeri/probak/ftps_froga.sh) — pasahitzik erabili gabe:
+`probak/ftps_froga.sh` — pasahitzik erabili gabe:
 * `openssl s_client -starttls ftp`: ziurtagiria `ftp.sty.es` da, **Servers To You Root CA**-k sinatua, `Verify return code: 0 (ok)`.
 * TLS 1.0 eta 1.1 **ukatuta**, TLS 1.2 onartuta.
 * Saio anonimoa: `530 Permission denied`.

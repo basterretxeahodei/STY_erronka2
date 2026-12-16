@@ -41,7 +41,7 @@ Dokumentu honetan STY enpresaren segurtasun-neurriak jasotzen ditugu: kontingent
 ---
 
 ### 1.2. PKI eta HTTPS Zerbitzua (CA Bidezkoa)
-**STY-n ezarrita:** WordPress-ek (`stydmz`, `192.168.20.1`) hasieran ziurtagiri autosinatua zuen, eta gero gure CA propioak, **"Servers To You Root CA"** (RSA 4096, 10 urte), sinatutako batera pasatu da. CA `sty` zerbitzarian dago (`192.168.10.153`, LAN; VPN: `10.2.46.157`), `/root/sty-ca` direktorioan, gako pribatua `600` baimenekin. `05_https_sty_es.png` irudiak igorlea eta `Verify return code: 0 (ok)` erakusten ditu. Webmin-ek ziurtagiri autosinatua darabil oraindik. Script osoa: [`scripts/szeri/01_sty_ca_dns.sh`](../scripts/szeri/01_sty_ca_dns.sh).
+**STY-n ezarrita:** WordPress-ek (`stydmz`, `192.168.20.1`) hasieran ziurtagiri autosinatua zuen, eta gero gure CA propioak, **"Servers To You Root CA"** (RSA 4096, 10 urte), sinatutako batera pasatu da. CA `sty` zerbitzarian dago (`192.168.10.153`, LAN; VPN: `10.2.46.157`), `/root/sty-ca` direktorioan, gako pribatua `600` baimenekin. `05_https_sty_es.png` irudiak igorlea eta `Verify return code: 0 (ok)` erakusten ditu. Webmin-ek ziurtagiri autosinatua darabil oraindik. Script osoa: `01_sty_ca_dns.sh`.
 
 ```bash
 # CA gakoa eta erroko ziurtagiria

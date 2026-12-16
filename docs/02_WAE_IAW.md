@@ -39,7 +39,7 @@ flowchart LR
 
 ### 1.2. Kopia egitea (stydmz)
 
-Script-a: [`scripts/wae/backup_wordpress.sh`](../scripts/wae/backup_wordpress.sh) → `/usr/local/bin/backup_wordpress.sh`
+Script-a: `backup_wordpress.sh` → `/usr/local/bin/backup_wordpress.sh`
 
 ```bash
 #!/bin/bash
@@ -67,7 +67,7 @@ Programazioa (`sudo crontab -e`, root):
 
 ### 1.3. Kopia LANera eramatea (styw → sty)
 
-Script-a: [`scripts/wae/traer_backup_wp.sh`](../scripts/wae/traer_backup_wp.sh) → `styw`-ko `/usr/local/bin/traer_backup_wp.sh`
+Script-a: `traer_backup_wp.sh` → `styw`-ko `/usr/local/bin/traer_backup_wp.sh`
 
 1. `curl` bidez `https://sty.es/exportar_backup.php` deitzen du (`--resolve sty.es:443:192.168.20.1`), tokena POST bidez bidaliz, eta azken `.sql.gz` jaisten du.
 2. Fitxategia `intranet_db.backups_wordpress` taulan gordetzen du LONGBLOB gisa (intranetaren `db.php` konexioarekin). Fitxategi bera bi aldiz ez da gordetzen.
@@ -95,7 +95,7 @@ sudo chown -R www-data:www-data /var/www/html
 sudo systemctl reload apache2
 ```
 
-**Froga:** [`scripts/wae/leheneratu_lokala_proba.sh`](../scripts/wae/leheneratu_lokala_proba.sh). Benetako WordPress-a ez ukitzeko, kopia **proba-datu-base batean** (`wp_leheneratze_proba`) eta **proba-karpeta batean** leheneratu dugu. Emaitza: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen, eta `diff -rq`-ek fitxategi guztiak (4524) berdinak direla dio. Amaieran proba ezabatzen da.
+**Froga:** `leheneratu_lokala_proba.sh`. Benetako WordPress-a ez ukitzeko, kopia **proba-datu-base batean** (`wp_leheneratze_proba`) eta **proba-karpeta batean** leheneratu dugu. Emaitza: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen, eta `diff -rq`-ek fitxategi guztiak (4524) berdinak direla dio. Amaieran proba ezabatzen da.
 
 ![1. sistema: kopia lokaletik leheneratzea](irudiak/wae/05_leheneratu_1_lokala.png)
 
@@ -113,7 +113,7 @@ gzip -t wp.sql.gz            # osotasuna egiaztatu
 gunzip -c wp.sql.gz | sudo mysql wordpress_db
 ```
 
-**Froga:** [`scripts/wae/leheneratu_zentrala_proba.sh`](../scripts/wae/leheneratu_zentrala_proba.sh). `v_backup_zerrenda` ikuspegiak (DBKSA) kopiak erakusten ditu, azkena atera, `gzip -t`-rekin egiaztatu eta `wp_leheneratze_proba` datu-basean leheneratzen da: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen.
+**Froga:** `leheneratu_zentrala_proba.sh`. `v_backup_zerrenda` ikuspegiak (DBKSA) kopiak erakusten ditu, azkena atera, `gzip -t`-rekin egiaztatu eta `wp_leheneratze_proba` datu-basean leheneratzen da: 12 taula, `siteurl = https://sty.es`, 7 orri/argitalpen.
 
 ![2. sistema: kopia zentraletik leheneratzea](irudiak/wae/06_leheneratu_2_zentrala.png)
 
@@ -262,7 +262,7 @@ const res = await fetch('PHP/getALL/index.php?_=' + Date.now());
 const datos = await res.json();
 ```
 
-**Egiaztapena** — [`scripts/wae/jquery_froga.sh`](../scripts/wae/jquery_froga.sh). Goian, **lehengo** bertsioa (jQuery `code.jquery.com` CDNtik kargatzen zen eta `$.ajax()` erabiltzen zen). Behean, **oraingoa** zerbitzarian bertan: `grep`-ek ez du jQuery, `$.ajax`, CDN edo Bootstrap-en arrastorik aurkitzen; `index.html`-ek `js/app.js` bakarrik kargatzen du, eta deia guztiak `fetch()` natiboarekin egiten dira, URL lokaletara:
+**Egiaztapena** — `jquery_froga.sh`. Goian, **lehengo** bertsioa (jQuery `code.jquery.com` CDNtik kargatzen zen eta `$.ajax()` erabiltzen zen). Behean, **oraingoa** zerbitzarian bertan: `grep`-ek ez du jQuery, `$.ajax`, CDN edo Bootstrap-en arrastorik aurkitzen; `index.html`-ek `js/app.js` bakarrik kargatzen du, eta deia guztiak `fetch()` natiboarekin egiten dira, URL lokaletara:
 
 ![jQuery kenduta: lehen eta orain](irudiak/wae/15_jquery_kenduta.png)
 

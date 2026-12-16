@@ -23,15 +23,15 @@ Servers To You enpresaren intranetak (`webapp2`, `https://intranet.sty.es`) **Ma
 
 ### SQL fitxategiak
 
-Kode guztia repositorioan dago, ordenan exekutatzeko:
+Fitxategiak ordena honetan exekutatzen dira:
 
 | Fitxategia | Edukia |
 | :--- | :--- |
-| [`sql/dbksa/01_ikuspegiak_auditoria.sql`](../sql/dbksa/01_ikuspegiak_auditoria.sql) | `auditoria` taula eta 3 ikuspegiak |
-| [`sql/dbksa/02_funtzioak_prozedurak.sql`](../sql/dbksa/02_funtzioak_prozedurak.sql) | 3 funtzio eta 3 prozedura |
-| [`sql/dbksa/03_triggerrak.sql`](../sql/dbksa/03_triggerrak.sql) | 5 trigger |
-| [`sql/dbksa/04_rolak_erabiltzaileak.sql`](../sql/dbksa/04_rolak_erabiltzaileak.sql) | 3 rol, 3 erabiltzaile eta baimenak |
-| [`sql/dbksa/probak/`](../sql/dbksa/probak/) | Irudietan ageri diren froga-scriptak |
+| `01_ikuspegiak_auditoria.sql` | `auditoria` taula eta 3 ikuspegiak |
+| `02_funtzioak_prozedurak.sql` | 3 funtzio eta 3 prozedura |
+| `03_triggerrak.sql` | 5 trigger |
+| `04_rolak_erabiltzaileak.sql` | 3 rol, 3 erabiltzaile eta baimenak |
+| `probak/` | Irudietan ageri diren froga-scriptak |
 
 Exekuzioa `sty` zerbitzarian (root, `unix_socket` bidez):
 
@@ -94,7 +94,7 @@ FROM backups_wordpress
 ORDER BY fecha DESC;
 ```
 
-* **Funtzionamendu-froga** ([`probak/ikuspegiak_proba.sql`](../sql/dbksa/probak/ikuspegiak_proba.sql)): froga-iruzkin batzuk sartu eta hiru ikuspegiak kontsultatu. Ikus `v_erabiltzaileak_publikoa` ikuspegian ez dagoela `password_hash` zutaberik.
+* **Funtzionamendu-froga** (`probak/ikuspegiak_proba.sql`): froga-iruzkin batzuk sartu eta hiru ikuspegiak kontsultatu. Ikus `v_erabiltzaileak_publikoa` ikuspegian ez dagoela `password_hash` zutaberik.
 
 ![Hiru ikuspegien emaitza](irudiak/dbksa/02_ikuspegiak.png)
 
@@ -170,7 +170,7 @@ Enpresako beste ekipoetatik (web zerbitzaria `styw`, administratzaileen ordenaga
    ```
 2. **Urruneko erabiltzaile espezifikoak** sortu, host-ez mugatuta (1.2 atala): `web_intranet@192.168.10.156` aplikaziorako eta `dba_sty@192.168.10.%` administraziorako. `root` kontuak `localhost`-etik bakarrik funtzionatzen du (`unix_socket`).
 3. **Suebakia (pfSense):** 3306 ataka LAN barruan bakarrik dago irekita; DMZtik (`stydmz`) eta Internetetik ez dago sarbiderik. Horregatik WordPress-en kopiak `sty`-k berak jasotzen ditu SSH bidez (ikus WAE), DMZk ez du `sty`-ren 3306 atakara konektatzen.
-4. **Froga:** `styw` web zerbitzaritik `sty`-ko datu-basera urruneko konexioa ([`probak/urruneko_froga.sh`](../sql/dbksa/probak/urruneko_froga.sh)). Lehenik 3306 ataka irisgarria dela egiaztatzen da, eta gero intranetak berak erabiltzen duen konexioa (`db.php`) probatzen da. `USER()` funtzioak `sty@192.168.10.156` itzultzen du: konexioa **styw makinatik** iristen da `sty` zerbitzarira, eta `v_erabiltzaileak_publikoa` ikuspegia urrunetik irakurtzen da.
+4. **Froga:** `styw` web zerbitzaritik `sty`-ko datu-basera urruneko konexioa (`probak/urruneko_froga.sh`). Lehenik 3306 ataka irisgarria dela egiaztatzen da, eta gero intranetak berak erabiltzen duen konexioa (`db.php`) probatzen da. `USER()` funtzioak `sty@192.168.10.156` itzultzen du: konexioa **styw makinatik** iristen da `sty` zerbitzarira, eta `v_erabiltzaileak_publikoa` ikuspegia urrunetik irakurtzen da.
 
 ![Urruneko konexioa styw-tik sty-ra](irudiak/dbksa/08_urruneko_konexioa.png)
 
@@ -233,7 +233,7 @@ BEGIN
 END
 ```
 
-* **Funtzionamendu-froga** ([`probak/funtzioak_proba.sql`](../sql/dbksa/probak/funtzioak_proba.sql)):
+* **Funtzionamendu-froga** (`probak/funtzioak_proba.sql`):
 
 ![Hiru funtzioen deiak](irudiak/dbksa/03_funtzioak.png)
 
@@ -311,7 +311,7 @@ BEGIN
 END
 ```
 
-* **Funtzionamendu-froga** ([`probak/prozedurak_proba.sql`](../sql/dbksa/probak/prozedurak_proba.sql)): existitzen ez den erabiltzailea, rol baliogabea (`root`), `invitado1` admin bihurtu eta berriro `usuario`, eta bi garbiketa-prozedurak.
+* **Funtzionamendu-froga** (`probak/prozedurak_proba.sql`): existitzen ez den erabiltzailea, rol baliogabea (`root`), `invitado1` admin bihurtu eta berriro `usuario`, eta bi garbiketa-prozedurak.
 
 ![Prozeduren deiak eta emaitzak](irudiak/dbksa/04_prozedurak.png)
 
@@ -386,11 +386,11 @@ FOR EACH ROW
             CONCAT(OLD.autor, ': ', LEFT(OLD.mensaje, 400)), USER());
 ```
 
-* **Funtzionamendu-froga 1** ([`probak/triggerrak_proba.sql`](../sql/dbksa/probak/triggerrak_proba.sql)): `'  Proba_DBKSA '` erabiltzailea sortu (triggerrak `proba_dbksa` bihurtzen du), pasahitza aldatu, ezabatu, eta iruzkin bat sortu eta ezabatu. Amaieran `auditoria` taulak ekintza guztiak ditu, aurreko prozeduren rol-aldaketak barne:
+* **Funtzionamendu-froga 1** (`probak/triggerrak_proba.sql`): `'  Proba_DBKSA '` erabiltzailea sortu (triggerrak `proba_dbksa` bihurtzen du), pasahitza aldatu, ezabatu, eta iruzkin bat sortu eta ezabatu. Amaieran `auditoria` taulak ekintza guztiak ditu, aurreko prozeduren rol-aldaketak barne:
 
 ![Triggerrak eta auditoria taula](irudiak/dbksa/05_triggerrak_auditoria.png)
 
-* **Funtzionamendu-froga 2** ([`probak/triggerrak_erroreak.sql`](../sql/dbksa/probak/triggerrak_erroreak.sql)): `root` rola duen erabiltzaile bat eta iruzkin huts bat sartzen saiatu; triggerrek biak blokeatzen dituzte `SIGNAL` errore batekin:
+* **Funtzionamendu-froga 2** (`probak/triggerrak_erroreak.sql`): `root` rola duen erabiltzaile bat eta iruzkin huts bat sartzen saiatu; triggerrek biak blokeatzen dituzte `SIGNAL` errore batekin:
 
 ![Triggerrek balio okerrak blokeatzen dituzte](irudiak/dbksa/06_triggerrak_balioztapena.png)
 
